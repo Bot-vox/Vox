@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Команды бота | Vox</title>
     <style>
-        /* Базовые стили в темной теме, вдохновленные JeggyBot */
         body {
             background-color: #1a1a1e;
             color: #e0e0e0;
@@ -13,32 +12,11 @@
             margin: 0;
             padding: 20px;
         }
-
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-            .header h1 {
-                color: #5865F2;
-                margin-bottom: 5px;
-            }
-
-            .header p {
-                color: #aaa;
-                font-size: 1.1em;
-            }
-
-        /* Панель поиска и фильтров */
-        .controls {
-            margin-bottom: 30px;
-        }
-
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: #5865F2; margin-bottom: 5px; }
+        .header p { color: #aaa; font-size: 1.1em; }
+        .controls { margin-bottom: 30px; }
         .search-bar {
             width: 100%;
             padding: 15px 20px;
@@ -48,16 +26,9 @@
             background-color: #252529;
             color: white;
             font-size: 16px;
-            box-sizing: border-box; /* Важно для корректной ширины */
+            box-sizing: border-box;
         }
-
-        .category-filter {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-        }
-
+        .category-filter { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
         .category-btn {
             background-color: #252529;
             color: #ccc;
@@ -68,20 +39,16 @@
             transition: all 0.2s;
             font-size: 0.9em;
         }
-
-            .category-btn:hover, .category-btn.active {
-                background-color: #5865F2;
-                color: white;
-                border-color: #5865F2;
-            }
-
-        /* Сетка и карточки команд */
+        .category-btn:hover, .category-btn.active {
+            background-color: #5865F2;
+            color: white;
+            border-color: #5865F2;
+        }
         .commands-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
             gap: 15px;
         }
-
         .command-card {
             background-color: #252529;
             border: 1px solid #333;
@@ -89,25 +56,14 @@
             padding: 20px;
             transition: border-color 0.2s, transform 0.2s;
         }
-
-            .command-card:hover {
-                border-color: #5865F2;
-                transform: translateY(-2px);
-            }
-
+        .command-card:hover { border-color: #5865F2; transform: translateY(-2px); }
         .command-name {
             font-size: 1.2em;
             color: #fff;
             margin-bottom: 8px;
             font-family: 'Courier New', monospace;
         }
-
-        .command-description {
-            color: #aaa;
-            font-size: 0.95em;
-            line-height: 1.5;
-        }
-
+        .command-description { color: #aaa; font-size: 0.95em; line-height: 1.5; }
         .category-tag {
             display: inline-block;
             background-color: #333;
@@ -119,13 +75,7 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
-
-        .no-results {
-            text-align: center;
-            color: #72767d;
-            margin-top: 50px;
-            font-size: 1.2em;
-        }
+        .no-results { text-align: center; color: #72767d; margin-top: 50px; font-size: 1.2em; }
     </style>
 </head>
 <body>
@@ -134,23 +84,26 @@
             <h1>Команды Vox</h1>
             <p>Все доступные команды бота</p>
         </div>
-
         <div class="controls">
             <input type="text" id="search-input" class="search-bar" placeholder="🔍 Поиск по командам...">
             <div class="category-filter" id="category-filter"></div>
         </div>
-
-        <div class="commands-grid" id="commands-grid">
-            <!-- Сюда будут загружаться карточки команд -->
-        </div>
+        <div class="commands-grid" id="commands-grid"></div>
     </div>
 
     <script>
         let allCommands = [];
         let currentCategory = 'Все';
 
-        // 1. Загружаем данные из файла commands.json
-        fetch('commands.json')
+        // FIX: экранирование для защиты от XSS
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        // FIX: cache-busting, чтобы GitHub Pages не отдавал старую версию
+        fetch('commands.json?t=' + Date.now())
             .then(response => {
                 if (!response.ok) throw new Error('Файл commands.json не найден');
                 return response.json();
@@ -163,56 +116,57 @@
             .catch(error => {
                 console.error('Ошибка загрузки команд:', error);
                 document.getElementById('commands-grid').innerHTML =
-                    `<p class="no-results">Не удалось загрузить команды.<br>Убедитесь, что файл commands.json находится в той же папке.</p>`;
+                    '<p class="no-results">Не удалось загрузить команды.<br>Убедитесь, что файл commands.json находится в той же папке.</p>';
             });
 
-        // 2. Отрисовка кнопок категорий
         function renderCategoryButtons() {
-            // Собираем уникальные категории из всех команд и добавляем "Все"
             const categories = ['Все', ...new Set(allCommands.map(cmd => cmd.category))];
             const container = document.getElementById('category-filter');
             container.innerHTML = categories.map(cat =>
-                `<button class="category-btn ${cat === currentCategory ? 'active' : ''}" data-category="${cat}">${cat}</button>`
+                `<button class="category-btn ${cat === currentCategory ? 'active' : ''}" data-category="${esc(cat)}">${esc(cat)}</button>`
             ).join('');
-
-            // Добавляем обработчики на клик
-            document.querySelectorAll('.category-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    currentCategory = btn.dataset.category;
-                    renderCategoryButtons(); // Перерисовываем кнопки для обновления active-класса
-                    renderCommands();
-                });
-            });
         }
 
-        // 3. Отрисовка карточек команд с учетом фильтров
+        // FIX: делегирование событий — один листенер вместо N
+        document.getElementById('category-filter').addEventListener('click', (e) => {
+            const btn = e.target.closest('.category-btn');
+            if (!btn) return;
+            currentCategory = btn.dataset.category;
+            renderCategoryButtons();
+            renderCommands();
+        });
+
         function renderCommands() {
             const searchTerm = document.getElementById('search-input').value.toLowerCase();
             const container = document.getElementById('commands-grid');
 
             const filtered = allCommands.filter(cmd => {
                 const matchesCategory = currentCategory === 'Все' || cmd.category === currentCategory;
-                const matchesSearch = cmd.name.toLowerCase().includes(searchTerm) ||
-                                      cmd.description.toLowerCase().includes(searchTerm);
+                const matchesSearch = (cmd.name || '').toLowerCase().includes(searchTerm) ||
+                                      (cmd.description || '').toLowerCase().includes(searchTerm);
                 return matchesCategory && matchesSearch;
             });
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p class="no-results">Ничего не найдено по запросу «${searchTerm}»</p>`;
+                container.innerHTML = `<p class="no-results">Ничего не найдено по запросу «${esc(searchTerm)}»</p>`;
                 return;
             }
 
             container.innerHTML = filtered.map(cmd => `
                 <div class="command-card">
-                    <div class="command-name">/${cmd.name}</div>
-                    <div class="command-description">${cmd.description}</div>
-                    <span class="category-tag">${cmd.category}</span>
+                    <div class="command-name">/${esc(cmd.name)}</div>
+                    <div class="command-description">${esc(cmd.description)}</div>
+                    <span class="category-tag">${esc(cmd.category)}</span>
                 </div>
             `).join('');
         }
 
-        // 4. Поиск в реальном времени
-        document.getElementById('search-input').addEventListener('input', renderCommands);
+        // debounce поиска — не дёргаем рендер на каждую клавишу
+        let searchTimer = null;
+        document.getElementById('search-input').addEventListener('input', () => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(renderCommands, 120);
+        });
     </script>
 </body>
 </html>
