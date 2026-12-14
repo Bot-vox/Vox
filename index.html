@@ -4,17 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VOX — Модерация и Управление для Discord</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
     <style>
         :root {
             --bg-main: #09090b;
-            --bg-card: rgba(24, 24, 27, 0.7);
-            --bg-card-hover: rgba(39, 39, 42, 0.85);
+            --bg-card: rgba(24, 24, 27, 0.75);
+            --bg-card-hover: rgba(39, 39, 42, 0.9);
             --border-color: rgba(255, 255, 255, 0.08);
             --accent-blue: #00d2ff;
-            --accent-purple: #7928ca;
             --accent-gold: #f5a623;
             --text-main: #f4f4f5;
             --text-muted: #a1a1aa;
@@ -36,7 +32,7 @@
                 radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.12) 0%, transparent 40%),
                 radial-gradient(circle at 85% 30%, rgba(121, 40, 202, 0.12) 0%, transparent 40%);
             color: var(--text-main);
-            font-family: 'Inter', sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             line-height: 1.6;
             min-height: 100vh;
             padding: 40px 20px;
@@ -49,8 +45,7 @@
 
         .hero {
             text-align: center;
-            padding: 40px 20px 60px;
-            position: relative;
+            padding: 30px 20px 50px;
         }
 
         .badge {
@@ -65,7 +60,6 @@
             font-size: 0.85rem;
             font-weight: 600;
             margin-bottom: 20px;
-            letter-spacing: 0.5px;
         }
 
         .badge-dot {
@@ -77,9 +71,9 @@
         }
 
         .hero h1 {
-            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-size: 3.5rem;
             font-weight: 800;
-            letter-spacing: -1.5px;
+            letter-spacing: -1px;
             background: linear-gradient(135deg, #ffffff 30%, var(--accent-blue) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -126,7 +120,6 @@
             background: var(--bg-card);
             color: var(--text-main);
             border: 1px solid var(--border-color);
-            backdrop-filter: blur(10px);
         }
 
         .btn-secondary:hover {
@@ -135,16 +128,12 @@
         }
 
         .section-title {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 700;
             margin-bottom: 24px;
             display: flex;
             align-items: center;
             gap: 10px;
-        }
-
-        .section-title span {
-            color: var(--accent-gold);
         }
 
         .features-grid {
@@ -159,7 +148,6 @@
             border: 1px solid var(--border-color);
             border-radius: 16px;
             padding: 24px;
-            backdrop-filter: blur(12px);
             transition: transform 0.25s, border-color 0.25s;
         }
 
@@ -187,46 +175,28 @@
             color: var(--text-muted);
             font-size: 0.9rem;
         }
-
         .controls {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 16px;
             padding: 20px;
             margin-bottom: 30px;
-            backdrop-filter: blur(12px);
-        }
-
-        .search-wrapper {
-            position: relative;
-            margin-bottom: 16px;
         }
 
         .search-bar {
             width: 100%;
-            padding: 14px 20px 14px 45px;
+            padding: 14px 20px;
+            margin-bottom: 16px;
             border-radius: 10px;
             border: 1px solid var(--border-color);
-            background-color: rgba(9, 9, 11, 0.8);
+            background-color: rgba(9, 9, 11, 0.85);
             color: white;
             font-size: 1rem;
-            font-family: 'Inter', sans-serif;
-            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .search-bar:focus {
             outline: none;
             border-color: var(--accent-blue);
-            box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
-        }
-
-        .search-icon {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            pointer-events: none;
         }
 
         .category-filter {
@@ -236,7 +206,7 @@
         }
 
         .category-btn {
-            background-color: rgba(255, 255, 255, 0.04);
+            background-color: rgba(255, 255, 255, 0.05);
             color: var(--text-muted);
             border: 1px solid var(--border-color);
             padding: 8px 16px;
@@ -245,11 +215,10 @@
             transition: all 0.2s;
             font-size: 0.9rem;
             font-weight: 500;
-            font-family: 'Inter', sans-serif;
         }
 
         .category-btn:hover {
-            background-color: rgba(255, 255, 255, 0.1);
+            background-color: rgba(255, 255, 255, 0.12);
             color: #fff;
         }
 
@@ -262,7 +231,7 @@
 
         .commands-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
             gap: 16px;
         }
 
@@ -273,18 +242,15 @@
             padding: 20px;
             transition: all 0.25s ease;
             cursor: pointer;
-            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            backdrop-filter: blur(10px);
         }
 
         .command-card:hover {
             border-color: var(--accent-blue);
             background: var(--bg-card-hover);
             transform: translateY(-3px);
-            box-shadow: 0 10px 25px -5px rgba(0, 210, 255, 0.15);
         }
 
         .command-header {
@@ -298,7 +264,7 @@
             font-size: 1.15rem;
             font-weight: 700;
             color: var(--accent-blue);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: "Courier New", Courier, monospace;
         }
 
         .copy-hint {
@@ -307,13 +273,6 @@
             background: rgba(255, 255, 255, 0.06);
             padding: 3px 8px;
             border-radius: 6px;
-            opacity: 0.7;
-            transition: opacity 0.2s, color 0.2s;
-        }
-
-        .command-card:hover .copy-hint {
-            opacity: 1;
-            color: #fff;
         }
 
         .command-description {
@@ -332,20 +291,173 @@
             padding: 4px 10px;
             border-radius: 6px;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
         }
 
         .no-results {
             grid-column: 1 / -1;
             text-align: center;
             color: var(--text-muted);
-            padding: 60px 20px;
+            padding: 50px 20px;
             background: var(--bg-card);
             border-radius: 16px;
             border: 1px dashed var(--border-color);
-            font-size: 1.1rem;
         }
 
         .toast {
             position: fixed;
             bottom: 25px;
+            right: 25px;
+            background: #18181b;
+            border: 1px solid var(--accent-blue);
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 70px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                <span>Бот активен 24/7</span>
+            </div>
+            <h1>VOX BOT</h1>
+            <p>Надёжный Discord-бот для защиты и порядка. Мощная модерация, система тикетов, подробные логи и гибкая настройка сервера в одном месте.</p>
+            <div class="hero-buttons">
+                <a href="#commands-section" class="btn btn-primary">Смотреть команды</a>
+                <a href="#" class="btn btn-secondary">Добавить на сервер</a>
+            </div>
+        </div>
+
+        <h2 class="section-title">⚡ Что умеет Vox</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Модерация</h3>
+                <p>Быстрые баны, кики, муты, варны и очистка чата для поддержания полного порядка на сервере.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Защита и Автомод</h3>
+                <p>Фильтрация запрещённых слов, защита от спама, флуда и нежелательных ссылок в реальном времени.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎫</div>
+                <h3>Тикеты и Автороли</h3>
+                <p>Удобная система обращений в поддержку и автоматическая выдача ролей новым участникам.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📜</div>
+                <h3>Подробные логи</h3>
+                <p>Полный контроль действий: отслеживание удалённых сообщений, входов, выходов и изменений ролей.</p>
+            </div>
+        </div>
+
+        <h2 class="section-title" id="commands-section">⌨️ Список команд</h2>
+        <div class="controls">
+            <input type="text" id="search-input" class="search-bar" placeholder="🔍 Найти команду по названию или описанию...">
+            <div class="category-filter" id="category-filter"></div>
+        </div>
+
+        <div class="commands-grid" id="commands-grid"></div>
+
+        <footer>
+            <p>© 2026 VOX Bot для Discord. Нажмите на любую карточку, чтобы скопировать команду.</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">Скопировано в буфер обмена!</div>
+
+    <script>
+        let allCommands = [];
+        let currentCategory = 'Все';
+
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, function(c) {
+                if (c === '&') return '&amp;';
+                if (c === '<') return '&lt;';
+                if (c === '>') return '&gt;';
+                if (c === '"') return '&quot;';
+                return '&#39;';
+            });
+        }
+
+        fetch('commands.json?t=' + Date.now())
+            .then(function(response) {
+                if (!response.ok) throw new Error('Файл commands.json не найден');
+                return response.json();
+            })
+            .then(function(data) {
+                allCommands = data;
+                renderCategoryButtons();
+                renderCommands();
+            })
+            .catch(function(error) {
+                console.error('Ошибка загрузки команд:', error);
+                document.getElementById('commands-grid').innerHTML =
+                    '<div class="no-results">⚠️ Не удалось загрузить команды.<br>Убедитесь, что файл <b>commands.json</b> находится в той же папке.</div>';
+            });
+
+        function renderCategoryButtons() {
+            const categories = ['Все', ...new Set(allCommands.map(cmd => cmd.category))];
+            const container = document.getElementById('category-filter');
+            container.innerHTML = categories.map(cat =>
+                `<button class="category-btn ${cat === currentCategory ? 'active' : ''}" data-category="${esc(cat)}">${esc(cat)}</button>`
+            ).join('');
+        }
+
+        document.getElementById('category-filter').addEventListener('click', function(e) {
+            const btn = e.target.closest('.category-btn');
+            if (!btn) return;
+            currentCategory = btn.dataset.category;
+            renderCategoryButtons();
+            renderCommands();
+        });
+
+        document.getElementById('commands-grid').addEventListener('click', function(e) {
+            const card = e.target.closest('.command-card');
+            if (!card) return;
+            const cmdText = card.dataset.command;
+            navigator.clipboard.writeText(cmdText).then(function() {
+                showToast('Команда ' + cmdText + ' скопирована!');
+            });
+        });
+
+        let toastTimer = null;
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function renderCommands() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const container = document.getElementById('commands-grid');
+
+            const filtered = allCommands.filter(function(cmd) {
+                const matchesCategory = currentCategory === 'Все' || cmd.category === currentCategory;
+                const matchesSearch = (cmd.name || '').toLowerCase().includes(searchTerm) ||
