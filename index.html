@@ -8,7 +8,7 @@
         :root {
             --bg-main: #09090b;
             --bg-card: rgba(24, 24, 27, 0.75);
-            --bg-card-hover: rgba(39, 39, 42, 0.9);
+            --bg-card-hover: rgba(39, 39, 42, 0.95);
             --border-color: rgba(255, 255, 255, 0.08);
             --accent-blue: #00d2ff;
             --accent-gold: #f5a623;
@@ -22,30 +22,30 @@
             padding: 0;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
             background-color: var(--bg-main);
             background-image: 
-                radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 30%, rgba(121, 40, 202, 0.12) 0%, transparent 40%);
+                radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(121, 40, 202, 0.14) 0%, transparent 45%);
             color: var(--text-main);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             line-height: 1.6;
             min-height: 100vh;
-            padding: 40px 20px;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1050px;
+            width: 100%;
             margin: 0 auto;
         }
 
         .hero {
             text-align: center;
-            padding: 30px 20px 50px;
+            padding: 40px 20px 50px;
         }
 
         .badge {
@@ -71,7 +71,7 @@
         }
 
         .hero h1 {
-            font-size: 3.5rem;
+            font-size: 3.6rem;
             font-weight: 800;
             letter-spacing: -1px;
             background: linear-gradient(135deg, #ffffff 30%, var(--accent-blue) 100%);
@@ -84,7 +84,7 @@
             color: var(--text-muted);
             font-size: 1.15rem;
             max-width: 600px;
-            margin: 0 auto 30px;
+            margin: 0 auto 32px;
         }
 
         .hero-buttons {
@@ -95,14 +95,17 @@
         }
 
         .btn {
-            padding: 12px 28px;
-            border-radius: 10px;
+            padding: 14px 30px;
+            border-radius: 12px;
             font-weight: 600;
             font-size: 1rem;
             text-decoration: none;
             transition: all 0.25s ease;
             cursor: pointer;
             border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .btn-primary {
@@ -128,19 +131,17 @@
         }
 
         .section-title {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 700;
-            margin-bottom: 24px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            margin-bottom: 20px;
+            text-align: center;
         }
 
         .features-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 20px;
-            margin-bottom: 60px;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
         }
 
         .feature-card {
@@ -153,12 +154,12 @@
 
         .feature-card:hover {
             transform: translateY(-4px);
-            border-color: rgba(245, 166, 35, 0.4);
+            border-color: rgba(245, 166, 35, 0.45);
         }
 
         .feature-icon {
             font-size: 1.8rem;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             display: inline-block;
             background: rgba(255, 255, 255, 0.05);
             padding: 10px;
@@ -175,23 +176,94 @@
             color: var(--text-muted);
             font-size: 0.9rem;
         }
-        .controls {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
+
+        /* --- MODAL WINDOW --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             padding: 20px;
-            margin-bottom: 30px;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-window {
+            background: #121215;
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 960px;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.open .modal-window {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.35rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #fff;
+        }
+        .modal-controls {
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-color);
         }
 
         .search-bar {
             width: 100%;
-            padding: 14px 20px;
-            margin-bottom: 16px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
             border-radius: 10px;
             border: 1px solid var(--border-color);
-            background-color: rgba(9, 9, 11, 0.85);
+            background-color: #09090b;
             color: white;
-            font-size: 1rem;
+            font-size: 0.95rem;
         }
 
         .search-bar:focus {
@@ -209,11 +281,11 @@
             background-color: rgba(255, 255, 255, 0.05);
             color: var(--text-muted);
             border: 1px solid var(--border-color);
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 8px;
             cursor: pointer;
             transition: all 0.2s;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             font-weight: 500;
         }
 
@@ -229,18 +301,24 @@
             border-color: transparent;
         }
 
+        .modal-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
         .commands-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 14px;
         }
 
         .command-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 20px;
-            transition: all 0.25s ease;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.2s ease;
             cursor: pointer;
             display: flex;
             flex-direction: column;
@@ -250,35 +328,35 @@
         .command-card:hover {
             border-color: var(--accent-blue);
             background: var(--bg-card-hover);
-            transform: translateY(-3px);
+            transform: translateY(-2px);
         }
 
         .command-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .command-name {
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: var(--accent-blue);
             font-family: "Courier New", Courier, monospace;
         }
 
         .copy-hint {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             color: var(--text-muted);
             background: rgba(255, 255, 255, 0.06);
-            padding: 3px 8px;
-            border-radius: 6px;
+            padding: 2px 7px;
+            border-radius: 5px;
         }
 
         .command-description {
             color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 16px;
+            font-size: 0.9rem;
+            margin-bottom: 12px;
         }
 
         .category-tag {
@@ -286,9 +364,9 @@
             background: rgba(245, 166, 35, 0.1);
             border: 1px solid rgba(245, 166, 35, 0.25);
             color: var(--accent-gold);
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             font-weight: 600;
-            padding: 4px 10px;
+            padding: 3px 9px;
             border-radius: 6px;
             text-transform: uppercase;
         }
@@ -297,10 +375,7 @@
             grid-column: 1 / -1;
             text-align: center;
             color: var(--text-muted);
-            padding: 50px 20px;
-            background: var(--bg-card);
-            border-radius: 16px;
-            border: 1px dashed var(--border-color);
+            padding: 40px 20px;
         }
 
         .toast {
@@ -326,11 +401,10 @@
 
         footer {
             text-align: center;
-            margin-top: 70px;
-            padding-top: 25px;
+            padding-top: 20px;
             border-top: 1px solid var(--border-color);
             color: var(--text-muted);
-            font-size: 0.9rem;
+            font-size: 0.85rem;
         }
     </style>
 </head>
@@ -344,12 +418,12 @@
             <h1>VOX BOT</h1>
             <p>Надёжный Discord-бот для защиты и порядка. Мощная модерация, система тикетов, подробные логи и гибкая настройка сервера в одном месте.</p>
             <div class="hero-buttons">
-                <a href="#commands-section" class="btn btn-primary">Смотреть команды</a>
-                <a href="#" class="btn btn-secondary">Добавить на сервер</a>
+                <button class="btn btn-primary" id="open-commands-btn">⌨️ Открыть список команд</button>
+                <a href="#" class="btn btn-secondary">➕ Добавить на сервер</a>
             </div>
         </div>
 
-        <h2 class="section-title">⚡ Что умеет Vox</h2>
+        <h2 class="section-title">⚡ Возможности Vox</h2>
         <div class="features-grid">
             <div class="feature-card">
                 <div class="feature-icon">🛡️</div>
@@ -372,25 +446,50 @@
                 <p>Полный контроль действий: отслеживание удалённых сообщений, входов, выходов и изменений ролей.</p>
             </div>
         </div>
-
-        <h2 class="section-title" id="commands-section">⌨️ Список команд</h2>
-        <div class="controls">
-            <input type="text" id="search-input" class="search-bar" placeholder="🔍 Найти команду по названию или описанию...">
-            <div class="category-filter" id="category-filter"></div>
-        </div>
-
-        <div class="commands-grid" id="commands-grid"></div>
-
-        <footer>
-            <p>© 2026 VOX Bot для Discord. Нажмите на любую карточку, чтобы скопировать команду.</p>
-        </footer>
     </div>
 
-    <div class="toast" id="toast">Скопировано в буфер обмена!</div>
+    <footer class="container">
+        <p>© 2026 VOX Bot для Discord</p>
+    </footer>
+
+    <div class="modal-overlay" id="commands-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>⌨️ Команды Vox</h2>
+                <button class="close-btn" id="close-commands-btn" title="Закрыть">✕</button>
+            </div>
+            <div class="modal-controls">
+                <input type="text" id="search-input" class="search-bar" placeholder="🔍 Найти команду по названию или описанию...">
+                <div class="category-filter" id="category-filter"></div>
+            </div>
+            <div class="modal-body">
+                <div class="commands-grid" id="commands-grid"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Скопировано!</div>
 
     <script>
         var allCommands = [];
         var currentCategory = 'Все';
+        var modal = document.getElementById('commands-modal');
+
+        document.getElementById('open-commands-btn').addEventListener('click', function() {
+            modal.classList.add('open');
+        });
+
+        document.getElementById('close-commands-btn').addEventListener('click', function() {
+            modal.classList.remove('open');
+        });
+
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) modal.classList.remove('open');
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') modal.classList.remove('open');
+        });
 
         function esc(str) {
             var d = document.createElement('div');
@@ -436,9 +535,7 @@
             var card = e.target.closest('.command-card');
             if (!card) return;
             var cmdText = card.getAttribute('data-command');
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(cmdText);
-            }
+            if (navigator.clipboard) navigator.clipboard.writeText(cmdText);
             showToast('Скопировано: ' + cmdText);
         });
 
@@ -447,8 +544,15 @@
             var toast = document.getElementById('toast');
             toast.textContent = text;
             toast.classList.add('show');
+        var toastTimer = null;
+        function showToast(text) {
+            var toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2000);
+            toastTimer = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2000);
         }
 
         function renderCommands() {
