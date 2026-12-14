@@ -1,0 +1,107 @@
+[
+  {
+    "name": "build",
+    "description": "Билдер сервера",
+    "category": "Билдер"
+  },
+  {
+    "name": "bot",
+    "description": "Статус бота и задержка",
+    "category": "Информация"
+  },
+  {
+    "name": "botinfo",
+    "description": "Информация о боте",
+    "category": "Информация"
+  },
+  {
+    "name": "help",
+    "description": "Справка по командам бота",
+    "category": "Информация"
+  },
+  {
+    "name": "invite",
+    "description": "Ссылка-приглашение на сервер",
+    "category": "Информация"
+  },
+  {
+    "name": "ping",
+    "description": "Задержка бота",
+    "category": "Информация"
+  },
+  {
+    "name": "serverinfo",
+    "description": "Информация о сервере",
+    "category": "Информация"
+  },
+  {
+    "name": "userinfo",
+    "description": "Информация об участнике",
+    "category": "Информация"
+  },
+  {
+    "name": "logs",
+    "description": "Настройка логов",
+    "category": "Логи"
+  },
+  {
+    "name": "ban",
+    "description": "Забанить участника",
+    "category": "Модерация"
+  },
+  {
+    "name": "clear",
+    "description": "Очистить сообщения",
+    "category": "Модерация"
+  },
+  {
+    "name": "kick",
+    "description": "Кикнуть участника",
+    "category": "Модерация"
+  },
+  {
+    "name": "mute",
+    "description": "Выдать мут (роль)",
+    "category": "Модерация"
+  },
+  {
+    "name": "unmute",
+    "description": "Снять мут",
+    "category": "Модерация"
+  },
+  {
+    "name": "unwarn",
+    "description": "Снять все варны",
+    "category": "Модерация"
+  },
+  {
+    "name": "warn",
+    "description": "Выдать предупреждение",
+    "category": "Модерация"
+  },
+  {
+    "name": "warns",
+    "description": "История нарушений",
+    "category": "Модерация"
+  },
+  {
+    "name": "rules",
+    "description": "Правила сервера и авто-модерация",
+    "category": "Правила"
+  },
+  {
+    "name": "setup_tickets",
+    "description": "Создать панель тикетов",
+    "category": "Тикеты"
+  },
+  {
+    "name": "embed",
+    "description": "Отправить embed от имени бота",
+    "category": "Утилиты"
+  },
+  {
+    "name": "say",
+    "description": "Отправить сообщение от имени бота",
+    "category": "Утилиты"
+  }
+]
