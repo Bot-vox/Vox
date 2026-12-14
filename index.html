@@ -1,524 +1,272 @@
+if (Test-Path "index.html") { Copy-Item "index.html" "index.html.bak" -Force }
+
+$html = @'
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VOX — Модерация и Управление для Discord</title>
-    <link rel="preconnect" href="https://googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
-    <link href="https://googleapis.com" rel="stylesheet">
-    <style>
-        :root {
-            --bg-main: #06110e;
-            --bg-secondary: #0b1c17;
-            --bg-card: #0f2620;
-            --bg-card-hover: #14322a;
-            --border-color: rgba(16, 185, 129, 0.18);
-            --border-orange: rgba(249, 115, 22, 0.35);
-            --emerald: #10b981;
-            --emerald-dark: #059669;
-            --emerald-glow: rgba(16, 185, 129, 0.25);
-            --orange: #f97316;
-            --orange-hover: #ea580c;
-            --orange-glow: rgba(249, 115, 22, 0.3);
-            --text-main: #f0fdf4;
-            --text-muted: #94a3b8;
-            --text-dim: #64748b;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-main);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(249, 115, 22, 0.1) 0%, transparent 40%);
-        }
-
-        a { text-decoration: none; color: inherit; }
-        .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-
-        header {
-            position: sticky; top: 0; z-index: 100;
-            background: rgba(6, 17, 14, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .nav-wrapper { display: flex; align-items: center; justify-content: space-between; height: 72px; }
-
-        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.4rem; font-weight: 800; letter-spacing: 0.5px; }
-
-        .logo-icon {
-            width: 38px; height: 38px; border-radius: 10px;
-            background: linear-gradient(135deg, var(--emerald), var(--orange));
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; color: #fff; box-shadow: 0 0 18px var(--emerald-glow);
-        }
-
-        .nav-links { display: flex; gap: 28px; align-items: center; }
-        .nav-links a { color: var(--text-muted); font-weight: 500; font-size: 0.95rem; transition: color 0.2s; }
-        .nav-links a:hover { color: var(--emerald); }
-
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
-            cursor: pointer; transition: all 0.25s ease; border: none;
-        }
-
-        .btn-orange {
-            background: linear-gradient(135deg, var(--orange), #fb923c);
-            color: #fff; box-shadow: 0 4px 20px var(--orange-glow);
-        }
-        .btn-orange:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(249, 115, 22, 0.45); }
-
-        .btn-emerald {
-            background: rgba(16, 185, 129, 0.14);
-            color: var(--emerald); border: 1px solid var(--emerald);
-        }
-        .btn-emerald:hover { background: var(--emerald); color: #04130e; transform: translateY(-2px); }
-        .btn-sm { padding: 8px 16px; font-size: 0.88rem; }
-        .hero { padding: 75px 0 60px; }
-        .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
-
-        .status-badge {
-            display: inline-flex; align-items: center; gap: 8px;
-            background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3);
-            padding: 6px 14px; border-radius: 999px; font-size: 0.85rem;
-            font-weight: 600; color: var(--emerald); margin-bottom: 20px;
-        }
-
-        .status-dot {
-            width: 8px; height: 8px; border-radius: 50%; background: var(--emerald);
-            box-shadow: 0 0 10px var(--emerald); animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-        .hero h1 { font-size: 3.3rem; font-weight: 800; line-height: 1.15; margin-bottom: 18px; }
-        .hero h1 span {
-            background: linear-gradient(90deg, var(--emerald), var(--orange));
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        }
-        .hero p { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 28px; max-width: 560px; }
-        .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 32px; }
-
-        .hero-stats { display: flex; gap: 32px; padding-top: 20px; border-top: 1px solid var(--border-color); }
-        .stat-item strong { display: block; font-size: 1.35rem; color: var(--orange); }
-        .stat-item span { font-size: 0.85rem; color: var(--text-muted); }
-
-        .discord-mockup {
-            background: #1e2124; border-radius: 16px; border: 1px solid var(--border-color);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(16, 185, 129, 0.1); overflow: hidden;
-        }
-        .mockup-header {
-            background: #17191c; padding: 12px 18px; display: flex;
-            align-items: center; justify-content: space-between;
-            border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.88rem; color: #b9bbbe;
-        }
-        .mockup-body { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-        .msg { display: flex; gap: 12px; align-items: flex-start; }
-        .avatar {
-            width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
-            display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;
-        }
-        .avatar-mod { background: #3b82f6; }
-        .avatar-vox { background: linear-gradient(135deg, var(--emerald), var(--orange)); }
-        .msg-content { flex: 1; }
-        .msg-author { display: flex; align-items: center; gap: 6px; font-size: 0.92rem; font-weight: 600; }
-        .bot-tag { background: #5865f2; color: #fff; font-size: 0.65rem; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; }
-        .msg-text { font-size: 0.9rem; color: #dcddde; margin-top: 2px; }
-
-        .embed-box {
-            margin-top: 8px; background: #2f3136; border-left: 4px solid var(--orange);
-            border-radius: 6px; padding: 12px; font-size: 0.85rem;
-        }
-        .embed-title { font-weight: 700; color: var(--emerald); margin-bottom: 4px; }
-        .embed-field { color: #b9bbbe; margin-top: 4px; }
-
-        section { padding: 64px 0; }
-        .section-title { text-align: center; margin-bottom: 42px; }
-        .section-title h2 { font-size: 2.1rem; font-weight: 800; margin-bottom: 10px; }
-        .section-title h2 span { color: var(--orange); }
-        .section-title p { color: var(--text-muted); max-width: 600px; margin: 0 auto; }
-
-        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 20px; }
-        .feature-card {
-            background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 14px; padding: 24px; transition: all 0.25s ease;
-        }
-        .feature-card:hover { background: var(--bg-card-hover); border-color: var(--emerald); transform: translateY(-4px); }
-        .feature-icon {
-            width: 46px; height: 46px; border-radius: 12px;
-            background: rgba(249, 115, 22, 0.14); border: 1px solid var(--border-orange);
-            display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 16px;
-        }
-        .feature-card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
-        .feature-card p { font-size: 0.92rem; color: var(--text-muted); }
-
-        .commands-section { background: var(--bg-secondary); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); }
-        .commands-controls { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-        .category-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-
-        .tab-btn {
-            background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color);
-            padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
-        }
-        .tab-btn:hover { color: #fff; border-color: var(--emerald); }
-        .tab-btn.active { background: linear-gradient(135deg, var(--emerald-dark), var(--emerald)); color: #03150f; border-color: var(--emerald); }
-
-        .search-box { position: relative; min-width: 240px; flex: 1; max-width: 320px; }
-        .search-box input {
-            width: 100%; background: var(--bg-card); border: 1px solid var(--border-color);
-            border-radius: 10px; padding: 10px 16px; color: #fff; font-size: 0.92rem; outline: none;
-        }
-        .search-box input:focus { border-color: var(--orange); }
-
-        .commands-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
-        .cmd-card {
-            background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px;
-            padding: 18px 20px; transition: all 0.2s ease; cursor: pointer;
-            display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
-        }
-        .cmd-card:hover { border-color: var(--orange); background: var(--bg-card-hover); transform: translateY(-2px); }
-        .cmd-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .cmd-name {
-            font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--orange);
-            background: rgba(249, 115, 22, 0.12); padding: 4px 10px; border-radius: 6px; font-size: 0.98rem;
-        }
-        .cmd-badge {
-            font-size: 0.74rem; padding: 3px 10px; border-radius: 999px;
-            background: rgba(16, 185, 129, 0.15); color: var(--emerald); font-weight: 600;
-        }
-        .cmd-desc { color: var(--text-main); font-size: 0.93rem; }
-        .cmd-footer { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-dim); }
-
-        .advantages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
-        .adv-card {
-            background: linear-gradient(145deg, var(--bg-card), rgba(15, 38, 32, 0.5));
-            border: 1px solid var(--border-color); border-radius: 16px; padding: 28px; text-align: center;
-        }
-        .adv-card h3 { color: var(--emerald); font-size: 1.25rem; margin-bottom: 10px; }
-        .adv-card p { color: var(--text-muted); font-size: 0.95rem; }
-
-        .cta-banner {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(249, 115, 22, 0.22));
-            border: 1px solid var(--border-orange); border-radius: 20px; padding: 48px 24px;
-            text-align: center; margin: 20px auto 60px;
-        }
-        .cta-banner h2 { font-size: 2rem; margin-bottom: 12px; }
-        .cta-banner p { color: var(--text-muted); margin-bottom: 24px; }
-
-        footer { background: #040b09; border-top: 1px solid var(--border-color); padding: 40px 0 24px; color: var(--text-muted); font-size: 0.9rem; }
-        .footer-grid { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-bottom: 28px; }
-        .footer-links { display: flex; gap: 24px; flex-wrap: wrap; }
-        .footer-links a:hover { color: var(--orange); }
-        .copyright { text-align: center; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); color: var(--text-dim); font-size: 0.85rem; }
-
-        .toast {
-            position: fixed; bottom: 24px; right: 24px; background: var(--emerald); color: #04130e;
-            font-weight: 700; padding: 12px 20px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-            opacity: 0; transform: translateY(20px); transition: all 0.3s ease; pointer-events: none; z-index: 999;
-        }
-        .toast.show { opacity: 1; transform: translateY(0); }
-
-        @media (max-width: 900px) {
-            .hero-grid { grid-template-columns: 1fr; }
-            .hero h1 { font-size: 2.5rem; }
-            .nav-links { display: none; }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vox — Многофункциональный Discord-бот</title>
+  <style>
+    :root {
+      --bg: #07110e;
+      --card: #0d1d18;
+      --card-hover: #132821;
+      --border: #1d3b31;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --orange: #f97316;
+      --orange-glow: rgba(249, 115, 22, 0.25);
+      --text: #ecfdf5;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #0f2922 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    header {
+      text-align: center;
+      padding: 48px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--emerald), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    header p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 1.1rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .search-box {
+      flex: 1 1 280px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-glow); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .tab:hover { border-color: var(--orange); color: var(--text); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #03150e;
+      border-color: transparent;
+    }
+    .stats-bar {
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .cmd-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .cmd-card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: var(--orange);
+      box-shadow: 0 8px 24px var(--orange-glow);
+    }
+    .cmd-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .cmd-name {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+    .cmd-cat {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(249, 115, 22, 0.16);
+      color: var(--orange);
+      border: 1px solid rgba(249, 115, 22, 0.35);
+    }
+    .cmd-desc { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 10px; }
+    .cmd-params {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .param-pill {
+      font-family: monospace;
+      font-size: 0.78rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #081511;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .param-pill.req { border-color: var(--orange); color: #fdba74; }
+    footer {
+      text-align: center;
+      margin-top: 56px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
     <header>
-        <div class="container nav-wrapper">
-            <a href="#" class="logo">
-                <div class="logo-icon">V</div>
-                <span>VOX <span style="color: var(--orange);">BOT</span></span>
-            </a>
-            <nav class="nav-links">
-                <a href="#features">Возможности</a>
-                <a href="#commands">Команды</a>
-                <a href="#advantages">Преимущества</a>
-            </nav>
-            <div style="display: flex; gap: 10px;">
-                <a href="#commands" class="btn btn-emerald btn-sm">Команды (21)</a>
-                <button type="button" onclick="inviteSoon()" class="btn btn-orange btn-sm">⏳ Скоро релиз</button>
-            </div>
-        </div>
+      <div class="badge">Discord.py 2.4 • Slash Commands</div>
+      <h1>VOX BOT</h1>
+      <p>Автомодерация, тикет-система, бэкапы сервера и защита прав доступа. Список команд обновляется автоматически.</p>
     </header>
 
-    <section class="hero">
-        <div class="container hero-grid">
-            <div>
-                <div class="status-badge">
-                    <span class="status-dot"></span>
-                    В активной разработке • Модерация и Билдер
-                </div>
-                <h1>Надёжная защита и порядок с <span>VOX BOT</span></h1>
-                <p>Многофункциональный Discord-бот для модерации, автоматического строительства структуры сервера, системы тикетов и подробных логов.</p>
-                <div class="hero-buttons">
-                    <a href="#commands" class="btn btn-orange">⌨ Открыть список команд</a>
-                    <button type="button" onclick="inviteSoon()" class="btn btn-emerald">➕ Добавить на сервер</button>
-                </div>
-                <div class="hero-stats">
-                    <div class="stat-item">
-                        <strong>21</strong>
-                        <span>Команда в арсенале</span>
-                    </div>
-                    <div class="stat-item">
-                        <strong>Билдер</strong>
-                        <span>Сборка каналов в 1 клик</span>
-                    </div>
-                    <div class="stat-item">
-                        <strong>Автомод</strong>
-                        <span>Правила и логирование</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="discord-mockup">
-                <div class="mockup-header">
-                    <span># 💬・управление-сервером</span>
-                    <span style="color: var(--emerald);">● VOX System</span>
-                </div>
-                <div class="mockup-body">
-                    <div class="msg">
-                        <div class="avatar avatar-mod">A</div>
-                        <div class="msg-content">
-                            <div class="msg-author">Администратор <span style="font-size: 0.72rem; color: #72767d; font-weight: 400;">Сегодня в 16:40</span></div>
-                            <div class="msg-text">!build</div>
-                        </div>
-                    </div>
-                    <div class="msg">
-                        <div class="avatar avatar-vox">V</div>
-                        <div class="msg-content">
-                            <div class="msg-author">VOX <span class="bot-tag">БОТ</span> <span style="font-size: 0.72rem; color: #72767d; font-weight: 400;">Сегодня в 16:40</span></div>
-                            <div class="embed-box">
-                                <div class="embed-title">🏗 Билдер сервера VOX</div>
-                                <div class="embed-field"><strong>Статус:</strong> Готов к созданию категорий и ролей</div>
-                                <div class="embed-field"><strong>Модули:</strong> Модерация, Логи, Тикеты, Правила</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="features">
-        <div class="container">
-            <div class="section-title">
-                <h2>Возможности <span>VOX</span></h2>
-                <p>Инструменты для быстрого запуска, защиты и администрирования вашего сообщества</p>
-            </div>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🛡</div>
-                    <h3>Модерация</h3>
-                    <p>Полный набор команд для порядка: бан, кик, мут по роли, система предупреждений и очистка чата.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🏗</div>
-                    <h3>Билдер сервера</h3>
-                    <p>Автоматическое создание готовой структуры каналов, категорий и настроек с помощью команды build.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔒</div>
-                    <h3>Правила и Автомод</h3>
-                    <p>Встроенная система правил сервера и автоматическая модерация нарушений в реальном времени.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎫</div>
-                    <h3>Тикеты поддержки</h3>
-                    <p>Удобная панель создания обращений для участников с раздельными каналами для администрации.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📜</div>
-                    <h3>Подробные логи</h3>
-                    <p>Гибкая настройка журналирования всех важных событий и действий модераторов на сервере.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚙️</div>
-                    <h3>Утилиты и Инфо</h3>
-                    <p>Отправка красивых Embed-объявлений от лица бота, проверка пинга и подробная статистика.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="commands" class="commands-section">
-        <div class="container">
-            <div class="section-title">
-                <h2>Команды <span>VOX Bot</span></h2>
-                <p>Выберите категорию или нажмите на любую карточку, чтобы скопировать команду</p>
-            </div>
-            <div class="commands-controls">
-                <div class="category-tabs" id="categoryTabs"></div>
-                <div class="search-box">
-                    <input type="text" id="cmdSearch" placeholder="🔍 Поиск по названию или описанию...">
-                </div>
-            </div>
-            <div class="commands-list" id="commandsContainer"></div>
-        </div>
-    </section>
-
-    <section id="advantages">
-        <div class="container">
-            <div class="section-title">
-                <h2>Какие <span>преимущества?</span></h2>
-            </div>
-            <div class="advantages-grid">
-                <div class="adv-card">
-                    <h3>⚡ Быстрый старт</h3>
-                    <p>Встроенный билдер сервера и панель тикетов позволяют настроить Discord с нуля за считанные минуты.</p>
-                </div>
-                <div class="adv-card">
-                    <h3>🛡 Всё в одном боте</h3>
-                    <p>Не нужно добавлять 5 разных ботов — модерация, логи, правила и утилиты уже объединены в VOX.</p>
-                </div>
-                <div class="adv-card">
-                    <h3>📊 Прозрачный контроль</h3>
-                    <p>История предупреждений каждого участника и подробные логи помогают держать сервер под контролем.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div class="container">
-        <div class="cta-banner">
-            <h2>Готовы протестировать <span style="color: var(--emerald);">VOX</span>?</h2>
-            <p>Публичная ссылка-приглашение появится сразу после завершения финальной настройки бота.</p>
-            <button type="button" onclick="inviteSoon()" class="btn btn-orange">➕ Пригласить бота (Скоро)</button>
-        </div>
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-box" placeholder="Поиск команды или описания (например: ban, ticket, backup)..." />
+      <div class="tabs" id="categoryTabs">
+        <button class="tab active" data-cat="all">Все</button>
+      </div>
     </div>
 
+    <div class="stats-bar" id="statsBar">Загрузка списка команд...</div>
+    <div class="grid" id="commandsGrid"></div>
+
     <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div>
-                    <div class="logo" style="margin-bottom: 10px;">
-                        <div class="logo-icon">V</div>
-                        <span>VOX <span style="color: var(--orange);">BOT</span></span>
-                    </div>
-                    <p style="max-width: 340px;">Надёжный Discord-бот для модерации, безопасности и управления сервером.</p>
-                </div>
-                <div class="footer-links">
-                    <a href="#features">Возможности</a>
-                    <a href="#commands">Список команд</a>
-                    <a href="#advantages">Преимущества</a>
-                </div>
-            </div>
-            <div class="copyright">
-                © 2026 VOX Bot для Discord. Все права защищены.
-            </div>
-        </div>
+      Vox Bot • Список команд синхронизируется с <code>commands.json</code>
     </footer>
+  </div>
 
-    <div class="toast" id="toast">✅ Скопировано!</div>
-    <script>
-        const commandsData = [
-            { name: "build", description: "Билдер сервера", category: "Билдер" },
-            { name: "bot", description: "Статус бота и задержка", category: "Информация" },
-            { name: "botinfo", description: "Информация о боте", category: "Информация" },
-            { name: "help", description: "Справка по командам бота", category: "Информация" },
-            { name: "invite", description: "Ссылка-приглашение на сервер", category: "Информация" },
-            { name: "ping", description: "Задержка бота", category: "Информация" },
-            { name: "serverinfo", description: "Информация о сервере", category: "Информация" },
-            { name: "userinfo", description: "Информация об участнике", category: "Информация" },
-            { name: "logs", description: "Настройка логов", category: "Логи" },
-            { name: "ban", description: "Забанить участника", category: "Модерация" },
-            { name: "clear", description: "Очистить сообщения", category: "Модерация" },
-            { name: "kick", description: "Кикнуть участника", category: "Модерация" },
-            { name: "mute", description: "Выдать мут (роль)", category: "Модерация" },
-            { name: "unmute", description: "Снять мут", category: "Модерация" },
-            { name: "unwarn", description: "Снять все варны", category: "Модерация" },
-            { name: "warn", description: "Выдать предупреждение", category: "Модерация" },
-            { name: "warns", description: "История нарушений", category: "Модерация" },
-            { name: "rules", description: "Правила сервера и авто-модерация", category: "Правила" },
-            { name: "setup_tickets", description: "Создать панель тикетов", category: "Тикеты" },
-            { name: "embed", description: "Отправить embed от имени бота", category: "Утилиты" },
-            { name: "say", description: "Отправить сообщение от имени бота", category: "Утилиты" }
-        ];
+  <script>
+    let allCommands = [];
+    let currentCategory = 'all';
 
-        const container = document.getElementById('commandsContainer');
-        const tabsContainer = document.getElementById('categoryTabs');
-        const searchInput = document.getElementById('cmdSearch');
-        let currentCategory = 'Все';
+    async function loadCommands() {
+      const grid = document.getElementById('commandsGrid');
+      const stats = document.getElementById('statsBar');
+      try {
+        const res = await fetch('commands.json?v=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        allCommands = Array.isArray(data) ? data : (data.commands || []);
 
-        const categories = ['Все', ...new Set(commandsData.map(c => c.category))];
+        const categories = [...new Set(allCommands.map(c => c.category || 'Общие'))];
+        const tabsEl = document.getElementById('categoryTabs');
+        categories.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.className = 'tab';
+          btn.dataset.cat = cat;
+          btn.textContent = cat;
+          btn.onclick = () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = cat;
+            renderCommands();
+          };
+          tabsEl.appendChild(btn);
+        });
 
-        function renderTabs() {
-            tabsContainer.innerHTML = '';
-            categories.forEach(cat => {
-                const btn = document.createElement('button');
-                btn.className = 'tab-btn' + (cat === currentCategory ? ' active' : '');
-                btn.textContent = cat;
-                btn.onclick = () => {
-                    currentCategory = cat;
-                    renderTabs();
-                    renderCommands();
-                };
-                tabsContainer.appendChild(btn);
-            });
-        }
+        tabsEl.querySelector('[data-cat="all"]').onclick = (e) => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          e.target.classList.add('active');
+          currentCategory = 'all';
+          renderCommands();
+        };
 
-        function renderCommands() {
-            const query = searchInput.value.toLowerCase().trim();
-            container.innerHTML = '';
-
-            const filtered = commandsData.filter(cmd => {
-                const matchCat = currentCategory === 'Все' || cmd.category === currentCategory;
-                const matchText = cmd.name.toLowerCase().includes(query) || cmd.description.toLowerCase().includes(query);
-                return matchCat && matchText;
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: var(--text-muted); padding: 24px;">Команды по вашему запросу не найдены.</div>';
-                return;
-            }
-
-            filtered.forEach(cmd => {
-                const card = document.createElement('div');
-                card.className = 'cmd-card';
-                card.innerHTML = `
-                    <div>
-                        <div class="cmd-top">
-                            <span class="cmd-name">!${cmd.name}</span>
-                            <span class="cmd-badge">${cmd.category}</span>
-                        </div>
-                        <div class="cmd-desc" style="margin-top: 10px;">${cmd.description}</div>
-                    </div>
-                    <div class="cmd-footer">
-                        <span>Нажмите, чтобы скопировать</span>
-                        <span style="color: var(--orange); font-weight: 600;">📋 Копировать</span>
-                    </div>
-                `;
-                card.onclick = () => showToast(`✅ Команда !${cmd.name} скопирована!`);
-                card.addEventListener('click', () => navigator.clipboard.writeText(`!${cmd.name}`));
-                container.appendChild(card);
-            });
-        }
-
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 2200);
-        }
-
-        function inviteSoon() {
-            showToast('⏳ Ссылка-приглашение появится совсем скоро!');
-        }
-
-        searchInput.addEventListener('input', renderCommands);
-
-        renderTabs();
         renderCommands();
-    </script>
+      } catch (err) {
+        stats.textContent = 'Не удалось загрузить commands.json. Запустите бота, чтобы файл сгенерировался автоматически.';
+        grid.innerHTML = '';
+      }
+    }
+
+    function renderCommands() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grid = document.getElementById('commandsGrid');
+      const stats = document.getElementById('statsBar');
+
+      const filtered = allCommands.filter(cmd => {
+        const cat = cmd.category || 'Общие';
+        const matchCat = currentCategory === 'all' || cat === currentCategory;
+        const name = (cmd.name || '').toLowerCase();
+        const desc = (cmd.description || '').toLowerCase();
+        return matchCat && (!query || name.includes(query) || desc.includes(query));
+      });
+
+      stats.textContent = `Показано команд: ${filtered.length} из ${allCommands.length}`;
+      grid.innerHTML = filtered.map(cmd => {
+        const params = (cmd.options || cmd.params || []).map(p => {
+          const req = p.required ? ' req' : '';
+          return `<span class="param-pill${req}">${p.required ? '*' : ''}${p.name}</span>`;
+        }).join('');
+        return `
+          <div class="cmd-card">
+            <div class="cmd-header">
+              <span class="cmd-name">/${cmd.name}</span>
+              <span class="cmd-cat">${cmd.category || 'Общие'}</span>
+            </div>
+            <div class="cmd-desc">${cmd.description || 'Описание отсутствует'}</div>
+            ${params ? `<div class="cmd-params">${params}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderCommands);
+    loadCommands();
+  </script>
 </body>
 </html>
+'@
+
+[System.IO.File]::WriteAllText("$PWD\index.html", $html, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host "index.html успешно обновлён!" -ForegroundColor Green
