@@ -15,13 +15,7 @@
             --text-main: #f4f4f5;
             --text-muted: #a1a1aa;
         }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             background-color: var(--bg-main);
             background-image: 
@@ -36,459 +30,116 @@
             flex-direction: column;
             justify-content: space-between;
         }
-
-        .container {
-            max-width: 1050px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        .hero {
-            text-align: center;
-            padding: 40px 20px 50px;
-        }
-
+        .container { max-width: 1050px; width: 100%; margin: 0 auto; }
+        .hero { text-align: center; padding: 40px 20px 50px; }
         .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(0, 210, 255, 0.1);
-            border: 1px solid rgba(0, 210, 255, 0.3);
-            color: var(--accent-blue);
-            padding: 6px 14px;
-            border-radius: 99px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 20px;
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(0, 210, 255, 0.1); border: 1px solid rgba(0, 210, 255, 0.3);
+            color: var(--accent-blue); padding: 6px 14px; border-radius: 99px;
+            font-size: 0.85rem; font-weight: 600; margin-bottom: 20px;
         }
-
-        .badge-dot {
-            width: 8px;
-            height: 8px;
-            background-color: #10b981;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #10b981;
-        }
-
+        .badge-dot { width: 8px; height: 8px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; }
         .hero h1 {
-            font-size: 3.6rem;
-            font-weight: 800;
-            letter-spacing: -1px;
+            font-size: 3.6rem; font-weight: 800; letter-spacing: -1px;
             background: linear-gradient(135deg, #ffffff 30%, var(--accent-blue) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 16px;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px;
         }
-
-        .hero p {
-            color: var(--text-muted);
-            font-size: 1.15rem;
-            max-width: 600px;
-            margin: 0 auto 32px;
-        }
-
-        .hero-buttons {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-
+        .hero p { color: var(--text-muted); font-size: 1.15rem; max-width: 600px; margin: 0 auto 32px; }
+        .hero-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
         .btn {
-            padding: 14px 30px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            text-decoration: none;
-            transition: all 0.25s ease;
-            cursor: pointer;
-            border: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
+            padding: 14px 30px; border-radius: 12px; font-weight: 600; font-size: 1rem;
+            text-decoration: none; transition: all 0.25s ease; cursor: pointer; border: none;
+            display: inline-flex; align-items: center; gap: 8px;
         }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--accent-blue), #0080ff);
-            color: #000;
-            box-shadow: 0 4px 20px rgba(0, 210, 255, 0.3);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(0, 210, 255, 0.5);
-        }
-
-        .btn-secondary {
-            background: var(--bg-card);
-            color: var(--text-main);
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--accent-gold);
-            color: var(--accent-gold);
-        }
-
-        .section-title {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 18px;
-            margin-bottom: 40px;
-        }
-
-        .feature-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 16px;
-            padding: 24px;
-            transition: transform 0.25s, border-color 0.25s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(245, 166, 35, 0.45);
-        }
-
-        .feature-icon {
-            font-size: 1.8rem;
-            margin-bottom: 12px;
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 10px;
-            border-radius: 12px;
-        }
-
-        .feature-card h3 {
-            font-size: 1.1rem;
-            margin-bottom: 8px;
-            color: #fff;
-        }
-
-        .feature-card p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        /* --- MODAL WINDOW --- */
+        .btn-primary { background: linear-gradient(135deg, var(--accent-blue), #0080ff); color: #000; box-shadow: 0 4px 20px rgba(0, 210, 255, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 25px rgba(0, 210, 255, 0.5); }
+        .btn-secondary { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-secondary:hover { border-color: var(--accent-gold); color: var(--accent-gold); }
+        .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 20px; text-align: center; }
+        .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-bottom: 40px; }
+        .feature-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; transition: transform 0.25s, border-color 0.25s; }
+        .feature-card:hover { transform: translateY(-4px); border-color: rgba(245, 166, 35, 0.45); }
+        .feature-icon { font-size: 1.8rem; margin-bottom: 12px; display: inline-block; background: rgba(255, 255, 255, 0.05); padding: 10px; border-radius: 12px; }
+        .feature-card h3 { font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
+        .feature-card p { color: var(--text-muted); font-size: 0.9rem; }
         .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.78);
-            backdrop-filter: blur(8px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 900;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            z-index: 900; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
         }
-
-        .modal-overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
+        .modal-overlay.open { opacity: 1; pointer-events: auto; }
         .modal-window {
-            background: #121215;
-            border: 1px solid rgba(0, 210, 255, 0.25);
-            border-radius: 20px;
-            width: 100%;
-            max-width: 960px;
-            max-height: 86vh;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
-            transform: scale(0.95) translateY(10px);
-            transition: transform 0.25s ease;
+            background: #121215; border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 20px;
+            width: 100%; max-width: 960px; max-height: 86vh; display: flex; flex-direction: column;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8); transform: scale(0.95) translateY(10px); transition: transform 0.25s ease;
         }
-
-        .modal-overlay.open .modal-window {
-            transform: scale(1) translateY(0);
-        }
-
-        .modal-header {
-            padding: 20px 24px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .modal-header h2 {
-            font-size: 1.35rem;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .close-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .close-btn:hover {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: #ef4444;
-            color: #fff;
-        }
-        .modal-controls {
-            padding: 16px 24px;
-            background: rgba(255, 255, 255, 0.02);
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .search-bar {
-            width: 100%;
-            padding: 12px 18px;
-            margin-bottom: 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background-color: #09090b;
-            color: white;
-            font-size: 0.95rem;
-        }
-
-        .search-bar:focus {
-            outline: none;
-            border-color: var(--accent-blue);
-        }
-
-        .category-filter {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .category-btn {
-            background-color: rgba(255, 255, 255, 0.05);
-            color: var(--text-muted);
-            border: 1px solid var(--border-color);
-            padding: 6px 14px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-size: 0.85rem;
-            font-weight: 500;
-        }
-
-        .category-btn:hover {
-            background-color: rgba(255, 255, 255, 0.12);
-            color: #fff;
-        }
-
-        .category-btn.active {
-            background: linear-gradient(135deg, var(--accent-blue), #0080ff);
-            color: #000;
-            font-weight: 600;
-            border-color: transparent;
-        }
-
-        .modal-body {
-            padding: 20px 24px;
-            overflow-y: auto;
-            flex: 1;
-        }
-
-        .commands-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-            gap: 14px;
-        }
-
-        .command-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 16px;
-            transition: all 0.2s ease;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .command-card:hover {
-            border-color: var(--accent-blue);
-            background: var(--bg-card-hover);
-            transform: translateY(-2px);
-        }
-
-        .command-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-
-        .command-name {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--accent-blue);
-            font-family: "Courier New", Courier, monospace;
-        }
-
-        .copy-hint {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            background: rgba(255, 255, 255, 0.06);
-            padding: 2px 7px;
-            border-radius: 5px;
-        }
-
-        .command-description {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 12px;
-        }
-
-        .category-tag {
-            align-self: flex-start;
-            background: rgba(245, 166, 35, 0.1);
-            border: 1px solid rgba(245, 166, 35, 0.25);
-            color: var(--accent-gold);
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 6px;
-            text-transform: uppercase;
-        }
-
-        .no-results {
-            grid-column: 1 / -1;
-            text-align: center;
-            color: var(--text-muted);
-            padding: 40px 20px;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 25px;
-            right: 25px;
-            background: #18181b;
-            border: 1px solid var(--accent-blue);
-            color: #fff;
-            padding: 12px 20px;
-            border-radius: 10px;
-            font-size: 0.95rem;
-            transform: translateY(100px);
-            opacity: 0;
-            transition: all 0.3s ease;
-            z-index: 1000;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        footer {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
+        .modal-overlay.open .modal-window { transform: scale(1) translateY(0); }
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.35rem; color: #fff; display: flex; align-items: center; gap: 10px; }
+        .close-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border-color); color: var(--text-muted); width: 36px; height: 36px; border-radius: 10px; font-size: 1.2rem; cursor: pointer; }
+        .close-btn:hover { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fff; }
+        .modal-controls { padding: 16px 24px; background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid var(--border-color); }
+        .search-bar { width: 100%; padding: 12px 18px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--border-color); background-color: #09090b; color: white; font-size: 0.95rem; }
+        .search-bar:focus { outline: none; border-color: var(--accent-blue); }
+        .category-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+        .category-btn { background-color: rgba(255, 255, 255, 0.05); color: var(--text-muted); border: 1px solid var(--border-color); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; }
+        .category-btn:hover { background-color: rgba(255, 255, 255, 0.12); color: #fff; }
+        .category-btn.active { background: linear-gradient(135deg, var(--accent-blue), #0080ff); color: #000; font-weight: 600; border-color: transparent; }
+        .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
+        .commands-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+        .command-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; transition: all 0.2s ease; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+        .command-card:hover { border-color: var(--accent-blue); background: var(--bg-card-hover); transform: translateY(-2px); }
+        .command-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .command-name { font-size: 1.05rem; font-weight: 700; color: var(--accent-blue); font-family: "Courier New", Courier, monospace; }
+        .copy-hint { font-size: 0.72rem; color: var(--text-muted); background: rgba(255, 255, 255, 0.06); padding: 2px 7px; border-radius: 5px; }
+        .command-description { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px; }
+        .category-tag { align-self: flex-start; background: rgba(245, 166, 35, 0.1); border: 1px solid rgba(245, 166, 35, 0.25); color: var(--accent-gold); font-size: 0.72rem; font-weight: 600; padding: 3px 9px; border-radius: 6px; text-transform: uppercase; }
+        .no-results { grid-column: 1 / -1; text-align: center; color: var(--text-muted); padding: 40px 20px; }
+        .toast { position: fixed; bottom: 25px; right: 25px; background: #18181b; border: 1px solid var(--accent-blue); color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 0.95rem; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 1000; }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        footer { text-align: center; padding-top: 20px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.85rem; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="hero">
-            <div class="badge">
-                <span class="badge-dot"></span>
-                <span>Бот активен 24/7</span>
-            </div>
+            <div class="badge"><span class="badge-dot"></span><span>Бот активен 24/7</span></div>
             <h1>VOX BOT</h1>
             <p>Надёжный Discord-бот для защиты и порядка. Мощная модерация, система тикетов, подробные логи и гибкая настройка сервера в одном месте.</p>
             <div class="hero-buttons">
-                <button class="btn btn-primary" id="open-commands-btn">⌨️ Открыть список команд</button>
+                <button class="btn btn-primary" onclick="document.getElementById('commands-modal').classList.add('open')">⌨️ Открыть список команд</button>
                 <a href="#" class="btn btn-secondary">➕ Добавить на сервер</a>
             </div>
         </div>
-
         <h2 class="section-title">⚡ Возможности Vox</h2>
         <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">🛡️</div>
-                <h3>Модерация</h3>
-                <p>Быстрые баны, кики, муты, варны и очистка чата для поддержания полного порядка на сервере.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔒</div>
-                <h3>Защита и Автомод</h3>
-                <p>Фильтрация запрещённых слов, защита от спама, флуда и нежелательных ссылок в реальном времени.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🎫</div>
-                <h3>Тикеты и Автороли</h3>
-                <p>Удобная система обращений в поддержку и автоматическая выдача ролей новым участникам.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">📜</div>
-                <h3>Подробные логи</h3>
-                <p>Полный контроль действий: отслеживание удалённых сообщений, входов, выходов и изменений ролей.</p>
-            </div>
+            <div class="feature-card"><div class="feature-icon">🛡️</div><h3>Модерация</h3><p>Быстрые баны, кики, муты, варны и очистка чата для поддержания полного порядка на сервере.</p></div>
+            <div class="feature-card"><div class="feature-icon">🔒</div><h3>Защита и Автомод</h3><p>Фильтрация запрещённых слов, защита от спама, флуда и нежелательных ссылок в реальном времени.</p></div>
+            <div class="feature-card"><div class="feature-icon">🎫</div><h3>Тикеты и Автороли</h3><p>Удобная система обращений в поддержку и автоматическая выдача ролей новым участникам.</p></div>
+            <div class="feature-card"><div class="feature-icon">📜</div><h3>Подробные логи</h3><p>Полный контроль действий: отслеживание удалённых сообщений, входов, выходов и изменений ролей.</p></div>
         </div>
     </div>
-
-    <footer class="container">
-        <p>© 2026 VOX Bot для Discord</p>
-    </footer>
-
-    <div class="modal-overlay" id="commands-modal">
+    <footer class="container"><p>© 2026 VOX Bot для Discord</p></footer>
+    <div class="modal-overlay" id="commands-modal" onclick="if(event.target===this)this.classList.remove('open')">
         <div class="modal-window">
             <div class="modal-header">
                 <h2>⌨️ Команды Vox</h2>
-                <button class="close-btn" id="close-commands-btn" title="Закрыть">✕</button>
+                <button class="close-btn" onclick="document.getElementById('commands-modal').classList.remove('open')">✕</button>
             </div>
             <div class="modal-controls">
                 <input type="text" id="search-input" class="search-bar" placeholder="🔍 Найти команду по названию или описанию...">
                 <div class="category-filter" id="category-filter"></div>
             </div>
-            <div class="modal-body">
-                <div class="commands-grid" id="commands-grid"></div>
-            </div>
+            <div class="modal-body"><div class="commands-grid" id="commands-grid"></div></div>
         </div>
     </div>
-
     <div class="toast" id="toast">Скопировано!</div>
-
     <script>
         var allCommands = [];
         var currentCategory = 'Все';
-        var modal = document.getElementById('commands-modal');
-
-        document.getElementById('open-commands-btn').addEventListener('click', function() {
-            modal.classList.add('open');
-        });
-
-        document.getElementById('close-commands-btn').addEventListener('click', function() {
-            modal.classList.remove('open');
-        });
-
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) modal.classList.remove('open');
-        });
 
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') modal.classList.remove('open');
+            if (e.key === 'Escape') document.getElementById('commands-modal').classList.remove('open');
         });
 
         function esc(str) {
@@ -544,15 +195,8 @@
             var toast = document.getElementById('toast');
             toast.textContent = text;
             toast.classList.add('show');
-        var toastTimer = null;
-        function showToast(text) {
-            var toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.add('show');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                toast.classList.remove('show');
-            }, 2000);
+            toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2000);
         }
 
         function renderCommands() {
