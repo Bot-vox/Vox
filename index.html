@@ -1,272 +1,255 @@
-if (Test-Path "index.html") { Copy-Item "index.html" "index.html.bak" -Force }
-
-$html = @'
-<!DOCTYPE html>
+$makeHtml = @'
+html_content = """<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vox — Многофункциональный Discord-бот</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vox — Discord Бот</title>
   <style>
     :root {
       --bg: #07110e;
       --card: #0d1d18;
-      --card-hover: #132821;
+      --hover: #132821;
       --border: #1d3b31;
       --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.25);
       --orange: #f97316;
-      --orange-glow: rgba(249, 115, 22, 0.25);
       --text: #ecfdf5;
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, sans-serif;
       background: radial-gradient(circle at 15% 10%, #0f2922 0%, var(--bg) 55%);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.6;
+      line-height: 1.5;
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
     header {
       text-align: center;
-      padding: 48px 20px;
+      padding: 40px 16px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 36px;
+      margin-bottom: 32px;
     }
     .badge {
       display: inline-block;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.14);
       border: 1px solid var(--emerald);
       color: var(--emerald);
       font-size: 0.85rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     h1 {
-      font-size: 3rem;
+      font-size: 2.8rem;
       font-weight: 800;
       background: linear-gradient(90deg, var(--emerald), var(--orange));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
-    header p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: 1.1rem; }
+    header p { color: var(--muted); max-width: 600px; margin: 0 auto; }
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
-    .search-box {
+    .search {
       flex: 1 1 280px;
-      padding: 12px 16px;
-      border-radius: 12px;
+      padding: 11px 16px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      font-size: 0.95rem;
       outline: none;
     }
-    .search-box:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-glow); }
+    .search:focus { border-color: var(--emerald); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     .tab {
-      padding: 8px 16px;
-      border-radius: 10px;
+      padding: 8px 14px;
+      border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--muted);
       cursor: pointer;
       font-weight: 600;
-      font-size: 0.9rem;
-      transition: 0.2s;
+      font-size: 0.88rem;
     }
-    .tab:hover { border-color: var(--orange); color: var(--text); }
     .tab.active {
-      background: linear-gradient(135deg, var(--emerald), #059669);
+      background: var(--emerald);
       color: #03150e;
       border-color: transparent;
     }
-    .stats-bar {
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+    .status { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
     }
-    .cmd-card {
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+      border-radius: 12px;
+      padding: 16px 18px;
     }
-    .cmd-card:hover {
-      transform: translateY(-3px);
-      background: var(--card-hover);
-      border-color: var(--orange);
-      box-shadow: 0 8px 24px var(--orange-glow);
-    }
-    .cmd-header {
+    .card:hover { background: var(--hover); border-color: var(--orange); }
+    .card-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
       margin-bottom: 8px;
+      gap: 8px;
     }
-    .cmd-name {
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--emerald);
-    }
-    .cmd-cat {
+    .cmd { font-family: Consolas, monospace; font-weight: 700; color: var(--emerald); }
+    .cat {
       font-size: 0.75rem;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 6px;
       background: rgba(249, 115, 22, 0.16);
       color: var(--orange);
-      border: 1px solid rgba(249, 115, 22, 0.35);
     }
-    .cmd-desc { color: #cbd5e1; font-size: 0.92rem; margin-bottom: 10px; }
-    .cmd-params {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .param-pill {
+    .desc { color: #cbd5e1; font-size: 0.9rem; }
+    .opts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .opt {
       font-family: monospace;
       font-size: 0.78rem;
-      padding: 2px 8px;
-      border-radius: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
       background: #081511;
       border: 1px solid var(--border);
       color: var(--muted);
     }
-    .param-pill.req { border-color: var(--orange); color: #fdba74; }
-    footer {
-      text-align: center;
-      margin-top: 56px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    .opt.req { border-color: var(--orange); color: #fdba74; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="wrap">
     <header>
       <div class="badge">Discord.py 2.4 • Slash Commands</div>
       <h1>VOX BOT</h1>
-      <p>Автомодерация, тикет-система, бэкапы сервера и защита прав доступа. Список команд обновляется автоматически.</p>
+      <p>Автомодерация, тикеты, бэкапы сервера и защита прав доступа.</p>
     </header>
 
     <div class="controls">
-      <input type="text" id="searchInput" class="search-box" placeholder="Поиск команды или описания (например: ban, ticket, backup)..." />
-      <div class="tabs" id="categoryTabs">
+      <input id="search" class="search" type="text" placeholder="Поиск команды (например: ban, ticket, backup)...">
+      <div id="tabs" class="tabs">
         <button class="tab active" data-cat="all">Все</button>
       </div>
     </div>
 
-    <div class="stats-bar" id="statsBar">Загрузка списка команд...</div>
-    <div class="grid" id="commandsGrid"></div>
-
-    <footer>
-      Vox Bot • Список команд синхронизируется с <code>commands.json</code>
-    </footer>
+    <div id="status" class="status">Загрузка команд...</div>
+    <div id="grid" class="grid"></div>
   </div>
 
   <script>
-    let allCommands = [];
-    let currentCategory = 'all';
+    let items = [];
+    let activeCat = 'all';
 
-    async function loadCommands() {
-      const grid = document.getElementById('commandsGrid');
-      const stats = document.getElementById('statsBar');
+    async function init() {
+      const status = document.getElementById('status');
       try {
-        const res = await fetch('commands.json?v=' + Date.now());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        allCommands = Array.isArray(data) ? data : (data.commands || []);
+        const res = await fetch('commands.json?t=' + Date.now());
+        if (!res.ok) throw new Error(res.status);
+        const raw = await res.json();
+        items = Array.isArray(raw) ? raw : (raw.commands || []);
 
-        const categories = [...new Set(allCommands.map(c => c.category || 'Общие'))];
-        const tabsEl = document.getElementById('categoryTabs');
-        categories.forEach(cat => {
-          const btn = document.createElement('button');
-          btn.className = 'tab';
-          btn.dataset.cat = cat;
-          btn.textContent = cat;
-          btn.onclick = () => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            btn.classList.add('active');
-            currentCategory = cat;
-            renderCommands();
-          };
-          tabsEl.appendChild(btn);
+        const cats = [...new Set(items.map(x => x.category || 'Общие'))];
+        const tabs = document.getElementById('tabs');
+        cats.forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'tab';
+          b.dataset.cat = c;
+          b.textContent = c;
+          b.onclick = () => selectCat(c, b);
+          tabs.appendChild(b);
         });
 
-        tabsEl.querySelector('[data-cat="all"]').onclick = (e) => {
-          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-          e.target.classList.add('active');
-          currentCategory = 'all';
-          renderCommands();
-        };
-
-        renderCommands();
-      } catch (err) {
-        stats.textContent = 'Не удалось загрузить commands.json. Запустите бота, чтобы файл сгенерировался автоматически.';
-        grid.innerHTML = '';
+        tabs.querySelector('[data-cat="all"]').onclick = (e) => selectCat('all', e.target);
+        draw();
+      } catch (e) {
+        status.textContent = 'Не удалось загрузить commands.json.';
       }
     }
 
-    function renderCommands() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const grid = document.getElementById('commandsGrid');
-      const stats = document.getElementById('statsBar');
-
-      const filtered = allCommands.filter(cmd => {
-        const cat = cmd.category || 'Общие';
-        const matchCat = currentCategory === 'all' || cat === currentCategory;
-        const name = (cmd.name || '').toLowerCase();
-        const desc = (cmd.description || '').toLowerCase();
-        return matchCat && (!query || name.includes(query) || desc.includes(query));
-      });
-
-      stats.textContent = `Показано команд: ${filtered.length} из ${allCommands.length}`;
-      grid.innerHTML = filtered.map(cmd => {
-        const params = (cmd.options || cmd.params || []).map(p => {
-          const req = p.required ? ' req' : '';
-          return `<span class="param-pill${req}">${p.required ? '*' : ''}${p.name}</span>`;
-        }).join('');
-        return `
-          <div class="cmd-card">
-            <div class="cmd-header">
-              <span class="cmd-name">/${cmd.name}</span>
-              <span class="cmd-cat">${cmd.category || 'Общие'}</span>
-            </div>
-            <div class="cmd-desc">${cmd.description || 'Описание отсутствует'}</div>
-            ${params ? `<div class="cmd-params">${params}</div>` : ''}
-          </div>
-        `;
-      }).join('');
+    function selectCat(cat, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = cat;
+      draw();
     }
 
-    document.getElementById('searchInput').addEventListener('input', renderCommands);
-    loadCommands();
+    function draw() {
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const grid = document.getElementById('grid');
+      const status = document.getElementById('status');
+
+      const list = items.filter(x => {
+        const c = x.category || 'Общие';
+        const okCat = activeCat === 'all' || c === activeCat;
+        const okText = !q || (x.name || '').toLowerCase().includes(q) || (x.description || '').toLowerCase().includes(q);
+        return okCat && okText;
+      });
+
+      status.textContent = 'Показано команд: ' + list.length + ' из ' + items.length;
+      grid.innerHTML = '';
+
+      list.forEach(x => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const name = document.createElement('span');
+        name.className = 'cmd';
+        name.textContent = '/' + x.name;
+
+        const cat = document.createElement('span');
+        cat.className = 'cat';
+        cat.textContent = x.category || 'Общие';
+
+        top.append(name, cat);
+
+        const desc = document.createElement('div');
+        desc.className = 'desc';
+        desc.textContent = x.description || 'Без описания';
+
+        card.append(top, desc);
+
+        const opts = x.options || x.params || [];
+        if (opts.length) {
+          const box = document.createElement('div');
+          box.className = 'opts';
+          opts.forEach(o => {
+            const pill = document.createElement('span');
+            pill.className = 'opt' + (o.required ? ' req' : '');
+            pill.textContent = (o.required ? '*' : '') + o.name;
+            box.appendChild(pill);
+          });
+          card.appendChild(box);
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('search').addEventListener('input', draw);
+    init();
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("index.html записан чисто! Первая строка:", html_content.splitlines()[0])
 '@
 
-[System.IO.File]::WriteAllText("$PWD\index.html", $html, (New-Object System.Text.UTF8Encoding($false)))
-Write-Host "index.html успешно обновлён!" -ForegroundColor Green
+[System.IO.File]::WriteAllText("$PWD\make_html.py", $makeHtml, (New-Object System.Text.UTF8Encoding($false)))
+python make_html.py
+Remove-Item make_html.py
