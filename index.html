@@ -389,175 +389,95 @@
     <div class="toast" id="toast">Скопировано в буфер обмена!</div>
 
     <script>
-        let allCommands = [];
-        let currentCategory = 'Все';
+        var allCommands = [];
+        var currentCategory = 'Все';
 
-        function esc(s) {
-            return String(s).replace(/[&<>"']/g, function(c) {
-                if (c === '&') return '&amp;';
-                if (c === '<') return '&lt;';
-                if (c === '>') return '&gt;';
-                if (c === '"') return '&quot;';
-                return '&#39;';
-            });
+        function esc(str) {
+            var d = document.createElement('div');
+            d.textContent = str == null ? '' : String(str);
+            return d.innerHTML;
         }
 
         fetch('commands.json?t=' + Date.now())
-            .then(function(response) {
-                if (!response.ok) throw new Error('Файл commands.json не найден');
-                return response.json();
+            .then(function(r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
             })
             .then(function(data) {
-                allCommands = data;
+                allCommands = Array.isArray(data) ? data : (data.commands || []);
                 renderCategoryButtons();
                 renderCommands();
             })
-            .catch(function(error) {
-                console.error('Ошибка загрузки команд:', error);
+            .catch(function(err) {
                 document.getElementById('commands-grid').innerHTML =
-                    '<div class="no-results">⚠️ Не удалось загрузить команды.<br>Убедитесь, что файл <b>commands.json</b> находится в той же папке.</div>';
+                    '<div class="no-results">Ошибка загрузки commands.json: ' + esc(err.message) + '</div>';
             });
 
         function renderCategoryButtons() {
-            const categories = ['Все', ...new Set(allCommands.map(cmd => cmd.category))];
-            const container = document.getElementById('category-filter');
-            container.innerHTML = categories.map(cat =>
-                `<button class="category-btn ${cat === currentCategory ? 'active' : ''}" data-category="${esc(cat)}">${esc(cat)}</button>`
-            ).join('');
-        }
-
-        document.getElementById('category-filter').addEventListener('click', function(e) {
-            const btn = e.target.closest('.category-btn');
-            if (!btn) return;
-            currentCategory = btn.dataset.category;
-            renderCategoryButtons();
-            renderCommands();
-        });
-
-        document.getElementById('commands-grid').addEventListener('click', function(e) {
-            const card = e.target.closest('.command-card');
-            if (!card) return;
-            const cmdText = card.dataset.command;
-            navigator.clipboard.writeText(cmdText).then(function() {
-                showToast('Команда ' + cmdText + ' скопирована!');
+            var cats = ['Все'];
+            allCommands.forEach(function(c) {
+                if (c.category && cats.indexOf(c.category) === -1) cats.push(c.category);
             });
-        });
-
-        let toastTimer = null;
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                toast.classList.remove('show');
-            }, 2500);
-        }
-
-        function renderCommands() {
-            const searchTerm = document.getElementById('search-input').value.toLowerCase();
-            const container = document.getElementById('commands-grid');
-
-            const filtered = allCommands.filter(function(cmd) {
-                const matchesCategory = currentCategory === 'Все' || cmd.category === currentCategory;
-                const matchesSearch = (cmd.name || '').toLowerCase().includes(searchTerm) ||
-    <script>
-        let allCommands = [];
-        let currentCategory = 'Все';
-
-        function esc(s) {
-            return String(s).replace(/[&<>"']/g, function(c) {
-                if (c === '&') return '&amp;';
-                if (c === '<') return '&lt;';
-                if (c === '>') return '&gt;';
-                if (c === '"') return '&quot;';
-                return '&#39;';
-            });
-        }
-
-        fetch('commands.json?t=' + Date.now())
-            .then(function(response) {
-                if (!response.ok) throw new Error('Файл commands.json не найден');
-                return response.json();
-            })
-            .then(function(data) {
-                allCommands = data;
-                renderCategoryButtons();
-                renderCommands();
-            })
-            .catch(function(error) {
-                console.error('Ошибка загрузки команд:', error);
-                document.getElementById('commands-grid').innerHTML =
-                    '<div class="no-results">⚠️ Не удалось загрузить команды.<br>Убедитесь, что файл <b>commands.json</b> находится в той же папке.</div>';
-            });
-
-        function renderCategoryButtons() {
-            const categories = ['Все', ...new Set(allCommands.map(cmd => cmd.category))];
-            const container = document.getElementById('category-filter');
-            container.innerHTML = categories.map(cat =>
-                `<button class="category-btn ${cat === currentCategory ? 'active' : ''}" data-category="${esc(cat)}">${esc(cat)}</button>`
-            ).join('');
-        }
-
-        document.getElementById('category-filter').addEventListener('click', function(e) {
-            const btn = e.target.closest('.category-btn');
-            if (!btn) return;
-            currentCategory = btn.dataset.category;
-            renderCategoryButtons();
-            renderCommands();
-        });
-
-        document.getElementById('commands-grid').addEventListener('click', function(e) {
-            const card = e.target.closest('.command-card');
-            if (!card) return;
-            const cmdText = card.dataset.command;
-            navigator.clipboard.writeText(cmdText).then(function() {
-                showToast('Команда ' + cmdText + ' скопирована!');
-            });
-        });
-
-        let toastTimer = null;
-        function showToast(text) {
-            const toast = document.getElementById('toast');
-            toast.textContent = text;
-            toast.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                toast.classList.remove('show');
-            }, 2500);
-        }
-
-        function renderCommands() {
-            const searchTerm = document.getElementById('search-input').value.toLowerCase();
-            const container = document.getElementById('commands-grid');
-
-            const filtered = allCommands.filter(function(cmd) {
-                const matchesCategory = currentCategory === 'Все' || cmd.category === currentCategory;
-                const matchesSearch = (cmd.name || '').toLowerCase().includes(searchTerm) ||
-                                      (cmd.description || '').toLowerCase().includes(searchTerm);
-                return matchesCategory && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="no-results">Ничего не найдено по запросу «${esc(searchTerm)}»</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(function(cmd) {
-                return `<div class="command-card" data-command="/${esc(cmd.name)}" title="Нажмите, чтобы скопировать">
-                    <div>
-                        <div class="command-header">
-                            <div class="command-name">/${esc(cmd.name)}</div>
-                            <span class="copy-hint">Копировать</span>
-                        </div>
-                        <div class="command-description">${esc(cmd.description)}</div>
-                    </div>
-                    <span class="category-tag">${esc(cmd.category)}</span>
-                </div>`;
+            document.getElementById('category-filter').innerHTML = cats.map(function(cat) {
+                var cls = cat === currentCategory ? 'category-btn active' : 'category-btn';
+                return '<button class="' + cls + '" data-category="' + esc(cat) + '">' + esc(cat) + '</button>';
             }).join('');
         }
 
-        let searchTimer = null;
+        document.getElementById('category-filter').addEventListener('click', function(e) {
+            var btn = e.target.closest('.category-btn');
+            if (!btn) return;
+            currentCategory = btn.getAttribute('data-category');
+            renderCategoryButtons();
+            renderCommands();
+        });
+
+        document.getElementById('commands-grid').addEventListener('click', function(e) {
+            var card = e.target.closest('.command-card');
+            if (!card) return;
+            var cmdText = card.getAttribute('data-command');
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(cmdText);
+            }
+            showToast('Скопировано: ' + cmdText);
+        });
+
+        var toastTimer = null;
+        function showToast(text) {
+            var toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() { toast.classList.remove('show'); }, 2000);
+        }
+
+        function renderCommands() {
+            var q = document.getElementById('search-input').value.toLowerCase();
+            var grid = document.getElementById('commands-grid');
+            var list = allCommands.filter(function(cmd) {
+                var okCat = currentCategory === 'Все' || cmd.category === currentCategory;
+                var okSearch = (cmd.name || '').toLowerCase().indexOf(q) !== -1 ||
+                               (cmd.description || '').toLowerCase().indexOf(q) !== -1;
+                return okCat && okSearch;
+            });
+
+            if (list.length === 0) {
+                grid.innerHTML = '<div class="no-results">Ничего не найдено</div>';
+                return;
+            }
+
+            grid.innerHTML = list.map(function(cmd) {
+                var name = esc(cmd.name);
+                return '<div class="command-card" data-command="/' + name + '">' +
+                    '<div><div class="command-header">' +
+                    '<div class="command-name">/' + name + '</div>' +
+                    '<span class="copy-hint">Копировать</span></div>' +
+                    '<div class="command-description">' + esc(cmd.description) + '</div></div>' +
+                    '<span class="category-tag">' + esc(cmd.category) + '</span></div>';
+            }).join('');
+        }
+
+        var searchTimer = null;
         document.getElementById('search-input').addEventListener('input', function() {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(renderCommands, 120);
