@@ -151,7 +151,6 @@
   <main>
     <div class="container">
 
-      <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
       <div id="page-home" class="page active">
         <div class="hero-grid hero">
           <div>
@@ -159,8 +158,9 @@
             <h1>Умный контроль вашего <span>Discord-сервера</span></h1>
             <p>VOX объединяет анти-рейд защиту, гибкую автомодерацию, тикет-панели и мгновенные бэкапы структуры сервера в одном быстром боте.</p>
             <div class="hero-btns">
-              <button class="btn btn-or" onclick="openPage('commands')">Открыть команды</button>
-              <button class="btn btn-dk" onclick="openPage('features')">Обзор модулей</button>
+              <a href="https://discord.com" target="_blank" rel="noopener" class="btn btn-or" style="text-decoration:none;">+ Пригласить VOX</a>
+              <a href="https://discord.gg" target="_blank" rel="noopener" class="btn btn-dk" style="text-decoration:none;">Сервер поддержки</a>
+              <button type="button" class="btn btn-dk" onclick="openPage('commands')">Команды</button>
             </div>
           </div>
 
@@ -182,37 +182,36 @@
           </div>
         </div>
 
-        <div style="margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--border);">
+        <div style="margin-top: 52px; padding-top: 38px; border-top: 1px solid var(--border);">
           <div class="page-head">
-          <h2>Модули системы VOX</h2>
-          <p>Каждый инструмент работает независимо и настраивается под задачи вашего сервера.</p>
-        </div>
-        <div class="grid4">
-          <div class="fcard">
-            <div class="ficon">🛡️</div>
-            <h3>Анти-рейд и Бэкапы</h3>
-            <p>Мгновенная блокировка массового удаления каналов или ролей и восстановление структуры сервера в один клик.</p>
+            <h2>Модули системы VOX</h2>
+            <p>Каждый инструмент работает независимо и настраивается под задачи вашего сервера.</p>
           </div>
-          <div class="fcard">
-            <div class="ficon">🔨</div>
-            <h3>Автомодерация и Логи</h3>
-            <p>Фильтрация нарушений, варны, временные баны и подробный аудит всех действий модераторов и участников.</p>
+          <div class="grid4">
+            <div class="fcard">
+              <div class="ficon">🛡️</div>
+              <h3>Анти-рейд и Бэкапы</h3>
+              <p>Мгновенная блокировка массового удаления каналов или ролей и восстановление структуры сервера в один клик.</p>
+            </div>
+            <div class="fcard">
+              <div class="ficon">🔨</div>
+              <h3>Автомодерация и Логи</h3>
+              <p>Фильтрация нарушений, варны, временные баны и подробный аудит всех действий модераторов и участников.</p>
+            </div>
+            <div class="fcard">
+              <div class="ficon">🎫</div>
+              <h3>Тикеты и Поддержка</h3>
+              <p>Удобные панели обращений с кнопками управления, сохранением истории переписки и оценкой работы персонала.</p>
+            </div>
+            <div class="fcard">
+              <div class="ficon">🎭</div>
+              <h3>Автороли и Приветствия</h3>
+              <p>Автоматическая выдача стартовых ролей новичкам и настраиваемые карточки приветствия на сервере.</p>
+            </div>
           </div>
-          <div class="fcard">
-            <div class="ficon">🎫</div>
-            <h3>Тикеты и Поддержка</h3>
-            <p>Удобные панели обращений с кнопками управления, сохранением истории переписки и оценкой работы персонала.</p>
-          </div>
-          <div class="fcard">
-            <div class="ficon">🎭</div>
-            <h3>Автороли и Приветствия</h3>
-            <p>Автоматическая выдача стартовых ролей новичкам и настраиваемые карточки приветствия на сервере.</p>
-          </div>
-        
         </div>
       </div>
 
-      <!-- ВКЛАДКА 3: КОМАНДЫ -->
       <div id="page-commands" class="page">
         <div class="page-head">
           <h2>Слэш-команды бота</h2>
@@ -221,14 +220,13 @@
         <div class="cmd-bar">
           <input id="search" class="search" type="text" placeholder="Поиск команды (например: ban, ticket, warn)...">
           <div id="tabs" class="tabs">
-            <button class="tab active" data-cat="all">Все</button>
+            <button type="button" class="tab active" data-cat="all">Все</button>
           </div>
         </div>
         <div id="status" style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">Загрузка списка команд...</div>
         <div id="grid" class="cgrid"></div>
       </div>
 
-      <!-- ВКЛАДКА 4: FAQ -->
       <div id="page-faq" class="page">
         <div class="page-head">
           <h2>Частые вопросы</h2>
@@ -265,6 +263,7 @@
       if (target) target.classList.add('active');
       const btn = document.querySelector('.nav-btn[data-page="' + name + '"]');
       if (btn) btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     let items = [];
@@ -282,6 +281,7 @@
         const tabs = document.getElementById('tabs');
         cats.forEach(c => {
           const b = document.createElement('button');
+          b.type = 'button';
           b.className = 'tab';
           b.dataset.cat = c;
           b.textContent = c;
