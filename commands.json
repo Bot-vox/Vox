@@ -90,6 +90,51 @@
     "category": "Правила"
   },
   {
+    "name": "8ball",
+    "description": "Магический шар",
+    "category": "Развлечения"
+  },
+  {
+    "name": "choose",
+    "description": "Выбрать случайный вариант из списка",
+    "category": "Развлечения"
+  },
+  {
+    "name": "coinflip",
+    "description": "Орёл или решка",
+    "category": "Развлечения"
+  },
+  {
+    "name": "dice",
+    "description": "Бросить кубик d6",
+    "category": "Развлечения"
+  },
+  {
+    "name": "meme",
+    "description": "Случайный мем (текстовый)",
+    "category": "Развлечения"
+  },
+  {
+    "name": "roll",
+    "description": "Бросить кубик (1–100)",
+    "category": "Развлечения"
+  },
+  {
+    "name": "rps",
+    "description": "Камень-ножницы-бумага",
+    "category": "Развлечения"
+  },
+  {
+    "name": "trivia",
+    "description": "Мини-викторина",
+    "category": "Развлечения"
+  },
+  {
+    "name": "reactionrole",
+    "description": "Создать панель реакций-ролей",
+    "category": "Реакции"
+  },
+  {
     "name": "setup_tickets",
     "description": "Создать панель тикетов",
     "category": "Тикеты"
