@@ -130,6 +130,11 @@
     "category": "Развлечения"
   },
   {
+    "name": "reactionpanel",
+    "description": "Создать панель реакций-ролей одним сообщением",
+    "category": "Реакции"
+  },
+  {
     "name": "reactionrole",
     "description": "Создать панель реакций-ролей",
     "category": "Реакции"
