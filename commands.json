@@ -90,6 +90,11 @@
     "category": "Правила"
   },
   {
+    "name": "serverpassword",
+    "description": "Установить пароль анти-краша для этого сервера (только создатель)",
+    "category": "Прочее"
+  },
+  {
     "name": "8ball",
     "description": "Магический шар",
     "category": "Развлечения"
