@@ -135,6 +135,16 @@
     "category": "Реакции"
   },
   {
+    "name": "sbackupclean",
+    "description": "[Owner] Удалить старые бэкапы (по возрасту или оставить N последних)",
+    "category": "Скрытые"
+  },
+  {
+    "name": "sdelbackup",
+    "description": "[Owner] Удалить бэкап по ID",
+    "category": "Скрытые"
+  },
+  {
     "name": "setup_tickets",
     "description": "Создать панель тикетов",
     "category": "Тикеты"
