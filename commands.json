@@ -90,11 +90,6 @@
     "category": "Правила"
   },
   {
-    "name": "serverpassword",
-    "description": "Установить пароль анти-краша для этого сервера (только создатель)",
-    "category": "Прочее"
-  },
-  {
     "name": "8ball",
     "description": "Магический шар",
     "category": "Развлечения"
@@ -135,6 +130,31 @@
     "category": "Развлечения"
   },
   {
+    "name": "give-xp",
+    "description": "Выдать XP участнику (админ)",
+    "category": "Ранги"
+  },
+  {
+    "name": "levelreward",
+    "description": "Награда за уровень (админ)",
+    "category": "Ранги"
+  },
+  {
+    "name": "levels",
+    "description": "Топ-10 сервера по активности",
+    "category": "Ранги"
+  },
+  {
+    "name": "rank",
+    "description": "Карточка ранга",
+    "category": "Ранги"
+  },
+  {
+    "name": "remove-xp",
+    "description": "Снять XP у участника (админ)",
+    "category": "Ранги"
+  },
+  {
     "name": "reactionpanel",
     "description": "Создать панель реакций-ролей одним сообщением",
     "category": "Реакции"
@@ -167,6 +187,11 @@
   {
     "name": "say",
     "description": "Отправить сообщение от имени бота",
+    "category": "Утилиты"
+  },
+  {
+    "name": "serverpassword",
+    "description": "Установить пароль анти-краша для этого сервера (только создатель)",
     "category": "Утилиты"
   }
 ]
