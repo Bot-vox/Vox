@@ -172,6 +172,14 @@
     .panel-table tr:last-child td { border-bottom: none; }
     .panel-note { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
 
+    .cab-login { text-align: center; padding: 40px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+    .cab-login .btn { margin-bottom: 14px; }
+    .cab-user { margin-bottom: 24px; }
+    .cab-user-info { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+    .cab-ava { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--amber)); background-size: cover; background-position: center; }
+    .cab-name { font-size: 1.15rem; font-weight: 700; color: #fff; }
+    .cab-id { font-size: 0.82rem; color: var(--muted); font-family: monospace; }
+
     .faq-list { display: flex; flex-direction: column; gap: 12px; }
     details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; transition: 0.2s; }
     details.faq:hover { border-color: var(--accent); }
@@ -204,7 +212,7 @@
         <button class="nav-btn active" data-page="home" onclick="openPage('home')">Главная</button>
         <button class="nav-btn" data-page="commands" onclick="openPage('commands')">Команды</button>
         <button class="nav-btn" data-page="features" onclick="openPage('features')">Возможности</button>
-        <button class="nav-btn" data-page="panel" onclick="openPage('panel')">Панель</button>
+        <button class="nav-btn" data-page="panel" onclick="openPage('panel')">Кабинет</button>
         <button class="nav-btn" data-page="faq" onclick="openPage('faq')">FAQ</button>
       </div>
       <a class="nav-invite" href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener">
@@ -387,28 +395,46 @@
         </div>
       </div>
 
-      <!-- ПАНЕЛЬ -->
+      <!-- КАБИНЕТ -->
       <div id="page-panel" class="page">
         <div class="page-head">
-          <h2>Панель</h2>
-          <p>Статистика бота в реальном времени. Обновляется автоматически раз в 10 секунд.</p>
+          <h2>Личный кабинет</h2>
+          <p>Войди через Discord, чтобы увидеть свои серверы, где есть VOX.</p>
         </div>
 
-        <div class="panel-cards">
-          <div class="pcard"><div class="lbl">📡 Серверов</div><div class="val" id="p-guilds">—</div></div>
-          <div class="pcard"><div class="lbl">👥 Участников</div><div class="val" id="p-members">—</div></div>
-          <div class="pcard"><div class="lbl">⏱️ Аптайм</div><div class="val" id="p-uptime">—</div></div>
-          <div class="pcard"><div class="lbl">🏓 Пинг</div><div class="val" id="p-latency">—</div></div>
+        <div id="cab-login" class="cab-login">
+          <button class="btn btn-or" onclick="cabLogin()">Войти через Discord</button>
+          <p class="panel-note">Используется OAuth2 без сервера. Токен хранится только в этой вкладке.</p>
         </div>
 
-        <h3 style="margin-bottom:12px;">📡 Серверы бота</h3>
-        <table class="panel-table" id="p-guilds-table">
-          <thead><tr><th>ID</th><th>Название</th><th>Участники</th></tr></thead>
-          <tbody id="p-guilds-body">
-            <tr><td colspan="3" style="color:var(--muted); text-align:center;">Нет данных. Добавьте stats.json и guilds.json в репозиторий.</td></tr>
-          </tbody>
-        </table>
-        <div class="panel-note" id="p-updated">Обновлено: —</div>
+        <div id="cab-user" class="cab-user" style="display:none;">
+          <div class="cab-user-info">
+            <div class="cab-ava" id="cab-ava"></div>
+            <div>
+              <div class="cab-name" id="cab-name">—</div>
+              <div class="cab-id" id="cab-id">—</div>
+            </div>
+            <button class="btn btn-dk" onclick="cabLogout()" style="margin-left:auto;">Выйти</button>
+          </div>
+        </div>
+
+        <div id="cab-content" style="display:none;">
+          <div class="panel-cards">
+            <div class="pcard"><div class="lbl">📡 Серверов с ботом</div><div class="val" id="c-guilds">—</div></div>
+            <div class="pcard"><div class="lbl">👥 Всего участников</div><div class="val" id="c-members">—</div></div>
+            <div class="pcard"><div class="lbl">⏱️ Аптайм бота</div><div class="val" id="c-uptime">—</div></div>
+            <div class="pcard"><div class="lbl">🏓 Пинг</div><div class="val" id="c-latency">—</div></div>
+          </div>
+
+          <h3 style="margin-bottom:12px;">📡 Твои серверы с VOX</h3>
+          <table class="panel-table" id="c-guilds-table">
+            <thead><tr><th>Название</th><th>ID</th><th>Участники</th><th></th></tr></thead>
+            <tbody id="c-guilds-body">
+              <tr><td colspan="4" style="color:var(--muted); text-align:center;">Загрузка...</td></tr>
+            </tbody>
+          </table>
+          <div class="panel-note" id="c-updated">—</div>
+        </div>
       </div>
 
       <!-- FAQ -->
@@ -463,7 +489,7 @@
       const btn = document.querySelector('.nav-btn[data-page="' + name + '"]');
       if (btn) btn.classList.add('active');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (name === 'panel') loadPanel();
+      if (name === 'panel') cabInit();
     }
 
     let items = [];
@@ -585,36 +611,129 @@
     loadStats();
     setInterval(loadStats, 15000);
 
-    async function loadPanel() {
+    // ===== Личный кабинет (OAuth2 implicit grant) =====
+    const DISCORD_CLIENT_ID = '1580235009694892044';
+    const DISCORD_REDIRECT = window.location.origin + window.location.pathname;
+    const TOKEN_KEY = 'vox_discord_token';
+
+    function cabLogin() {
+      const url = 'https://discord.com/api/oauth2/authorize'
+        + '?client_id=' + encodeURIComponent(DISCORD_CLIENT_ID)
+        + '&redirect_uri=' + encodeURIComponent(DISCORD_REDIRECT)
+        + '&response_type=token'
+        + '&scope=' + encodeURIComponent('identify guilds');
+      window.location.href = url;
+    }
+
+    function cabLogout() {
+      sessionStorage.removeItem(TOKEN_KEY);
+      document.getElementById('cab-user').style.display = 'none';
+      document.getElementById('cab-content').style.display = 'none';
+      document.getElementById('cab-login').style.display = 'block';
+    }
+
+    function getTokenFromHash() {
+      const h = window.location.hash.substring(1);
+      const params = new URLSearchParams(h);
+      return params.get('access_token');
+    }
+
+    async function cabInit() {
+      const fromHash = getTokenFromHash();
+      if (fromHash) {
+        sessionStorage.setItem(TOKEN_KEY, fromHash);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      if (!token) return;
+
       try {
-        const [rs, rg] = await Promise.all([
-          fetch('stats.json?t=' + Date.now()),
-          fetch('guilds.json?t=' + Date.now())
-        ]);
-        if (rs.ok) {
-          const d = await rs.json();
-          document.getElementById('p-guilds').textContent = d.guilds ?? '—';
-          document.getElementById('p-members').textContent = d.members ?? '—';
-          document.getElementById('p-uptime').textContent = d.uptime ?? '—';
-          document.getElementById('p-latency').textContent = (d.latency ?? '—') + ' мс';
-          document.getElementById('p-updated').textContent = 'Обновлено: ' + (d.updated_at || '—');
+        const r = await fetch('https://discord.com/api/users/@me', {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!r.ok) { sessionStorage.removeItem(TOKEN_KEY); return; }
+        const u = await r.json();
+
+        document.getElementById('cab-login').style.display = 'none';
+        document.getElementById('cab-user').style.display = 'block';
+        document.getElementById('cab-content').style.display = 'block';
+
+        document.getElementById('cab-name').textContent = (u.global_name || u.username || 'User') + (u.discriminator && u.discriminator !== '0' ? '#' + u.discriminator : '');
+        document.getElementById('cab-id').textContent = 'ID: ' + u.id;
+        if (u.avatar) {
+          document.getElementById('cab-ava').style.backgroundImage =
+            `url(https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128)`;
         }
-        if (rg.ok) {
-          const guilds = await rg.json();
-          const body = document.getElementById('p-guilds-body');
-          if (!Array.isArray(guilds) || !guilds.length) {
-            body.innerHTML = '<tr><td colspan="3" style="color:var(--muted); text-align:center;">Серверов нет</td></tr>';
-          } else {
-            body.innerHTML = guilds.map(g =>
-              `<tr><td>${g.id}</td><td>${g.name}</td><td>${g.members}</td></tr>`
-            ).join('');
-          }
+        await cabLoadGuilds(token);
+      } catch (e) {
+        sessionStorage.removeItem(TOKEN_KEY);
+      }
+    }
+
+    async function cabLoadGuilds(token) {
+      try {
+        const [meRes, botRes, statsRes] = await Promise.all([
+          fetch('https://discord.com/api/users/@me/guilds', {
+            headers: { Authorization: 'Bearer ' + token }
+          }),
+          fetch('guilds.json?t=' + Date.now()),
+          fetch('stats.json?t=' + Date.now())
+        ]);
+
+        const meGuilds = meRes.ok ? await meRes.json() : [];
+        const botGuilds = botRes.ok ? await botRes.json() : [];
+
+        const adminIds = new Set(
+          meGuilds
+            .filter(g => g.owner || (g.permissions && (BigInt(g.permissions) & 0x20n)))
+            .map(g => String(g.id))
+        );
+
+        const mine = (Array.isArray(botGuilds) ? botGuilds : [])
+          .filter(g => adminIds.has(String(g.id)));
+
+        document.getElementById('c-guilds').textContent = mine.length;
+        document.getElementById('c-members').textContent = mine.reduce((s, g) => s + (g.members || 0), 0);
+
+        const body = document.getElementById('c-guilds-body');
+        if (!mine.length) {
+          body.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center;">Серверов с ботом, где ты админ, не найдено.</td></tr>';
+        } else {
+          body.innerHTML = mine.map(g => `
+            <tr>
+              <td>${escapeHtml(g.name)}</td>
+              <td><code>${g.id}</code></td>
+              <td>${g.members}</td>
+              <td><a class="btn btn-dk" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener"
+                href="https://discord.com/channels/${g.id}">Открыть</a></td>
+            </tr>
+          `).join('');
+        }
+
+        if (statsRes.ok) {
+          const s = await statsRes.json();
+          document.getElementById('c-uptime').textContent = s.uptime ?? '—';
+          document.getElementById('c-latency').textContent = (s.latency ?? '—') + ' мс';
+          document.getElementById('c-updated').textContent = 'Обновлено: ' + (s.updated_at || '—');
         }
       } catch (e) {}
     }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[c]));
+    }
+
+    cabInit();
+
     setInterval(() => {
-      if (document.getElementById('page-panel').classList.contains('active')) loadPanel();
-    }, 10000);
+      if (document.getElementById('page-panel').classList.contains('active')) {
+        const token = sessionStorage.getItem(TOKEN_KEY);
+        if (token) cabLoadGuilds(token);
+      }
+    }, 15000);
 
     let fakePing = 24;
     setInterval(() => {
