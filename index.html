@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>VOX — Защита и управление Discord-сервером</title>
+  <title>VOX — защита и управление Discord-сервером</title>
   <style>
     :root {
       --bg: #060b19;
@@ -19,6 +19,7 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Segoe UI', system-ui, sans-serif;
       background: radial-gradient(circle at 80% 15%, rgba(29,78,216,0.18), transparent 45%),
@@ -28,10 +29,21 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: hidden;
     }
-    .container { max-width: 1140px; width: 100%; margin: 0 auto; padding: 0 24px; }
+    .bg-blobs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-blobs::before, .bg-blobs::after {
+      content: ''; position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35;
+      animation: float 18s ease-in-out infinite;
+    }
+    .bg-blobs::before { width: 420px; height: 420px; background: #1d4ed8; top: -120px; right: -80px; }
+    .bg-blobs::after { width: 360px; height: 360px; background: #f97316; bottom: -140px; left: -100px; animation-delay: -8s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, -20px) scale(1.08); }
+    }
+    .container { max-width: 1140px; width: 100%; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 
-    /* NAVBAR */
     nav {
       background: rgba(6,11,25,0.92);
       backdrop-filter: blur(12px);
@@ -40,7 +52,7 @@
       top: 0;
       z-index: 50;
     }
-    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
     .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.35rem; color: var(--text); cursor: pointer; }
     .logo-box {
       width: 36px; height: 36px; border-radius: 10px;
@@ -48,73 +60,98 @@
       display: flex; align-items: center; justify-content: center;
       color: #fff; font-weight: 800; box-shadow: 0 0 14px var(--glow);
     }
-    .nav-tabs { display: flex; gap: 8px; background: var(--bg2); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
+    .nav-tabs { display: flex; gap: 6px; background: var(--bg2); padding: 5px; border-radius: 12px; border: 1px solid var(--border); }
     .nav-btn {
       background: transparent; border: none; color: var(--muted);
-      padding: 8px 18px; border-radius: 8px; font-weight: 600; font-size: 0.94rem;
+      padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.93rem;
       cursor: pointer; transition: 0.2s;
     }
     .nav-btn:hover { color: var(--text); }
     .nav-btn.active { background: var(--orange); color: #fff; box-shadow: 0 2px 12px var(--glow); }
+    .nav-invite {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--orange); color: #fff; text-decoration: none;
+      padding: 9px 16px; border-radius: 9px; font-weight: 700; font-size: 0.9rem;
+      box-shadow: 0 4px 18px var(--glow); transition: 0.2s;
+    }
+    .nav-invite:hover { background: var(--orange-dark); transform: translateY(-1px); }
 
-    /* PAGES (VIEWPORT SWITCHER) */
     main { flex: 1; display: flex; align-items: flex-start; padding: 48px 0; }
-    .page { display: none; width: 100%; animation: fadeIn 0.25s ease; }
+    .page { display: none; width: 100%; animation: fadeIn 0.3s ease; }
     .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* BUTTONS */
     .btn {
       display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 24px; border-radius: 10px; font-weight: 600; font-size: 0.96rem;
-      border: none; cursor: pointer; transition: 0.2s;
+      padding: 12px 22px; border-radius: 10px; font-weight: 600; font-size: 0.96rem;
+      border: none; cursor: pointer; transition: 0.2s; text-decoration: none;
     }
     .btn-or { background: var(--orange); color: #fff; box-shadow: 0 4px 18px var(--glow); }
     .btn-or:hover { background: var(--orange-dark); transform: translateY(-1px); }
     .btn-dk { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-dk:hover { border-color: var(--orange); }
+    .btn:active { transform: scale(0.98); }
 
-    /* HOME PAGE */
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
     .tag {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
       border-radius: 99px; background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35);
       color: #60a5fa; font-size: 0.85rem; font-weight: 600; margin-bottom: 18px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); }
-    .hero h1 { font-size: 3.2rem; font-weight: 800; line-height: 1.15; margin-bottom: 18px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .hero h1 { font-size: 3.1rem; font-weight: 800; line-height: 1.15; margin-bottom: 18px; }
     .hero h1 span { color: var(--orange); }
-    .hero p { color: var(--muted); font-size: 1.1rem; margin-bottom: 30px; max-width: 520px; }
-    .hero-btns { display: flex; gap: 14px; flex-wrap: wrap; }
-    .mock { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.45); }
+    .hero p { color: var(--muted); font-size: 1.08rem; margin-bottom: 28px; max-width: 520px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 30px; max-width: 480px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat-box .num { font-size: 1.6rem; font-weight: 800; color: #fff; }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    .mock { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.45); animation: cardIn 0.6s ease; }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
     .mock-top { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
     .ava { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a, var(--orange)); display: flex; align-items: center; justify-content: center; font-weight: 800; }
     .btag { background: #5865f2; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .emb { background: #0b1222; border-left: 4px solid var(--orange); border-radius: 8px; padding: 16px; }
-    .emb-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; padding: 5px 0; }
+    .emb-title { font-weight: 700; margin-bottom: 8px; }
+    .emb-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; padding: 5px 0; opacity: 0; animation: rowIn 0.4s forwards; }
+    .emb-row:nth-child(2) { animation-delay: 0.1s; }
+    .emb-row:nth-child(3) { animation-delay: 0.25s; }
+    .emb-row:nth-child(4) { animation-delay: 0.4s; }
+    .emb-row:nth-child(5) { animation-delay: 0.55s; }
+    @keyframes rowIn { to { opacity: 1; } }
     .emb-val { color: #60a5fa; font-family: monospace; }
 
-    /* FEATURES PAGE */
-    .page-head { margin-bottom: 32px; }
-    .page-head h2 { font-size: 2.1rem; font-weight: 800; margin-bottom: 8px; }
-    .page-head p { color: var(--muted); }
-    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-    .fcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; transition: 0.2s; }
-    .fcard:hover { transform: translateY(-3px); border-color: var(--orange); }
-    .ficon { width: 44px; height: 44px; border-radius: 11px; background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 16px; }
-    .fcard h3 { font-size: 1.12rem; margin-bottom: 8px; }
-    .fcard p { color: var(--muted); font-size: 0.92rem; }
+    .page-head { margin-bottom: 30px; }
+    .page-head h2 { font-size: 2.05rem; font-weight: 800; margin-bottom: 8px; }
+    .page-head p { color: var(--muted); max-width: 640px; }
 
-    /* COMMANDS PAGE */
+    .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .fcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: 0.25s; opacity: 0; transform: translateY(14px); }
+    .fcard.in { opacity: 1; transform: translateY(0); }
+    .fcard:hover { transform: translateY(-4px); border-color: var(--orange); box-shadow: 0 12px 30px rgba(249,115,22,0.08); }
+    .ficon { width: 44px; height: 44px; border-radius: 11px; background: rgba(249,115,22,0.12); border: 1px solid rgba(249,115,22,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 14px; transition: 0.25s; }
+    .fcard:hover .ficon { transform: scale(1.08); }
+    .fcard h3 { font-size: 1.08rem; margin-bottom: 6px; }
+    .fcard p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+
+    .group { margin-bottom: 34px; }
+    .group-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .group-title .g-line { flex: 1; height: 1px; background: var(--border); }
+
     .cmd-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
     .search { flex: 1 1 260px; padding: 11px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
     .search:focus { border-color: var(--orange); }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-    .tab { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .tab { padding: 8px 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.2s; }
+    .tab:hover { color: var(--text); }
     .tab.active { background: var(--orange); color: #fff; border-color: transparent; }
     .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; max-height: 55vh; overflow-y: auto; padding-right: 6px; }
-    .ccard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-    .ccard:hover { background: var(--hover); border-color: var(--orange); }
+    .ccard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; transition: 0.2s; }
+    .ccard:hover { background: var(--hover); border-color: var(--orange); transform: translateY(-2px); }
     .ctop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .cname { font-family: monospace; font-weight: 700; color: var(--orange); font-size: 1rem; }
     .ccat { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: rgba(59,130,246,0.15); color: #60a5fa; }
@@ -123,17 +160,28 @@
     .copt { font-family: monospace; font-size: 0.78rem; padding: 2px 7px; border-radius: 5px; background: #080f20; border: 1px solid var(--border); color: var(--muted); }
     .copt.req { border-color: var(--orange); color: #fdba74; }
 
-    /* FAQ PAGE */
     .faq-list { display: flex; flex-direction: column; gap: 12px; }
-    details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; }
+    details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; transition: 0.2s; }
+    details.faq:hover { border-color: var(--orange); }
     details.faq summary { font-weight: 600; cursor: pointer; list-style: none; font-size: 1.02rem; }
-    details.faq p { color: var(--muted); margin-top: 10px; font-size: 0.95rem; }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq p { color: var(--muted); margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
 
-    footer { padding: 20px 0; text-align: center; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); }
-    @media (max-width: 820px) { .hero-grid { grid-template-columns: 1fr; } .nav-in { flex-direction: column; height: auto; padding: 14px 0; gap: 12px; } }
+    footer { padding: 22px 0; text-align: center; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); }
+    footer a { color: var(--orange); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .nav-in { flex-direction: column; height: auto; padding: 14px 0; gap: 12px; }
+      .nav-tabs { flex-wrap: wrap; justify-content: center; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
+  <div class="bg-blobs"></div>
+
   <nav>
     <div class="container nav-in">
       <div class="logo" onclick="openPage('home')">
@@ -143,24 +191,34 @@
       <div class="nav-tabs">
         <button class="nav-btn active" data-page="home" onclick="openPage('home')">Главная</button>
         <button class="nav-btn" data-page="commands" onclick="openPage('commands')">Команды</button>
+        <button class="nav-btn" data-page="features" onclick="openPage('features')">Возможности</button>
         <button class="nav-btn" data-page="faq" onclick="openPage('faq')">FAQ</button>
       </div>
+      <a class="nav-invite" href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener">
+        + Пригласить
+      </a>
     </div>
   </nav>
 
   <main>
     <div class="container">
 
+      <!-- ГЛАВНАЯ -->
       <div id="page-home" class="page active">
         <div class="hero-grid hero">
           <div>
-            <div class="tag"><span class="dot"></span> Защита и автоматизация 24/7</div>
-            <h1>Умный контроль вашего <span>Discord-сервера</span></h1>
-            <p>VOX объединяет анти-рейд защиту, гибкую автомодерацию, тикет-панели и мгновенные бэкапы структуры сервера в одном быстром боте.</p>
+            <div class="tag"><span class="dot"></span> Работает 24/7</div>
+            <h1>Порядок на сервере <span>без ручной возни</span></h1>
+            <p>VOX следит за рейдами, чистит мат, выдаёт роли за активность и хранит бэкапы структуры. Настраивается командами, не требует панели.</p>
             <div class="hero-btns">
-              <a href="https://discord.com" target="_blank" rel="noopener" class="btn btn-or" style="text-decoration:none;">+ Пригласить VOX</a>
-              <a href="https://discord.gg" target="_blank" rel="noopener" class="btn btn-dk" style="text-decoration:none;">Сервер поддержки</a>
+              <a href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener" class="btn btn-or">+ Пригласить VOX</a>
+              <button type="button" class="btn btn-dk" onclick="openPage('features')">Что умеет</button>
               <button type="button" class="btn btn-dk" onclick="openPage('commands')">Команды</button>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box"><div class="num" id="stat-guilds">—</div><div class="lbl">серверов</div></div>
+              <div class="stat-box"><div class="num" id="stat-members">—</div><div class="lbl">участников</div></div>
+              <div class="stat-box"><div class="num" id="stat-commands">—</div><div class="lbl">команд</div></div>
             </div>
           </div>
 
@@ -169,56 +227,57 @@
               <div class="ava">V</div>
               <div>
                 <div style="font-weight:700;">VOX <span class="btag">БОТ</span></div>
-                <div style="font-size:0.8rem; color:var(--muted);">Онлайн &bull; 99.9% аптайм</div>
+                <div style="font-size:0.8rem; color:var(--muted);">Онлайн &bull; <span id="mock-ping">—</span> мс</div>
               </div>
             </div>
             <div class="emb">
-              <div style="font-weight:700; margin-bottom:8px;">🛡️ Система безопасности активна</div>
-              <div class="emb-row"><span>Анти-рейд фильтр</span><span class="emb-val">ВКЛЮЧЕН</span></div>
-              <div class="emb-row"><span>Авто-бэкап ролей</span><span class="emb-val">АКТИВЕН</span></div>
-              <div class="emb-row"><span>Тикет-панель</span><span class="emb-val">ГОТОВА</span></div>
-              <div class="emb-row"><span>Задержка API</span><span class="emb-val">24 ms</span></div>
+              <div class="emb-title">🛡️ Защита активна</div>
+              <div class="emb-row"><span>Анти-рейд</span><span class="emb-val">ВКЛ</span></div>
+              <div class="emb-row"><span>Автомодерация</span><span class="emb-val">ВКЛ</span></div>
+              <div class="emb-row"><span>Логи</span><span class="emb-val">1 канал</span></div>
+              <div class="emb-row"><span>Бэкапы</span><span class="emb-val">ГОТОВЫ</span></div>
             </div>
           </div>
         </div>
 
         <div style="margin-top: 52px; padding-top: 38px; border-top: 1px solid var(--border);">
           <div class="page-head">
-            <h2>Модули системы VOX</h2>
-            <p>Каждый инструмент работает независимо и настраивается под задачи вашего сервера.</p>
+            <h2>Коротко о главном</h2>
+            <p>Четыре вещи, которые чаще всего нужны на сервере — и всё это уже внутри.</p>
           </div>
           <div class="grid4">
             <div class="fcard">
               <div class="ficon">🛡️</div>
-              <h3>Анти-рейд и Бэкапы</h3>
-              <p>Мгновенная блокировка массового удаления каналов или ролей и восстановление структуры сервера в один клик.</p>
+              <h3>Анти-рейд</h3>
+              <p>Если кто-то массово удаляет каналы или роли — бот забанит и пришлёт уведомление владельцу.</p>
             </div>
             <div class="fcard">
               <div class="ficon">🔨</div>
-              <h3>Автомодерация и Логи</h3>
-              <p>Фильтрация нарушений, варны, временные баны и подробный аудит всех действий модераторов и участников.</p>
+              <h3>Автомодерация</h3>
+              <p>Мат, капс, реклама, спам упоминаниями — всё уходит в лог, нарушитель получает варн или мут.</p>
             </div>
             <div class="fcard">
               <div class="ficon">🎫</div>
-              <h3>Тикеты и Поддержка</h3>
-              <p>Удобные панели обращений с кнопками управления, сохранением истории переписки и оценкой работы персонала.</p>
+              <h3>Тикеты</h3>
+              <p>Панель с кнопками, приватные каналы, транскрипты в ЛС и оценка работы персонала.</p>
             </div>
             <div class="fcard">
-              <div class="ficon">🎭</div>
-              <h3>Автороли и Приветствия</h3>
-              <p>Автоматическая выдача стартовых ролей новичкам и настраиваемые карточки приветствия на сервере.</p>
+              <div class="ficon">🏆</div>
+              <h3>Ранги</h3>
+              <p>XP за сообщения и голос, роли за уровни, топ сервера. Как в MEE6, только без лишнего.</p>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- КОМАНДЫ -->
       <div id="page-commands" class="page">
         <div class="page-head">
-          <h2>Слэш-команды бота</h2>
-          <p>Список синхронизируется автоматически из <code>commands.json</code>. Используйте поиск или фильтр по категориям.</p>
+          <h2>Слэш-команды</h2>
+          <p>Список подтягивается из <code>commands.json</code> при каждом обновлении бота. Поиск и фильтр — ниже.</p>
         </div>
         <div class="cmd-bar">
-          <input id="search" class="search" type="text" placeholder="Поиск команды (например: ban, ticket, warn)...">
+          <input id="search" class="search" type="text" placeholder="Поиск: ban, ticket, warn...">
           <div id="tabs" class="tabs">
             <button type="button" class="tab active" data-cat="all">Все</button>
           </div>
@@ -227,23 +286,124 @@
         <div id="grid" class="cgrid"></div>
       </div>
 
+      <!-- ВОЗМОЖНОСТИ -->
+      <div id="page-features" class="page">
+        <div class="page-head">
+          <h2>Что умеет VOX</h2>
+          <p>Модули разбиты по группам. Всё настраивается командами — панель не нужна.</p>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🛡️ Защита <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">🚨</div><h3>Анти-рейд</h3><p>Ловит массовое создание/удаление каналов и ролей, банит нарушителя, уведомляет владельца.</p></div>
+            <div class="fcard"><div class="ficon">🤖</div><h3>Анти-бот</h3><p>Не пускает ботов без белого списка. Новый бот — сразу кик.</p></div>
+            <div class="fcard"><div class="ficon">🛠️</div><h3>Анти-обновление</h3><p>Отслеживает изменения сервера и откатывает подозрительные правки.</p></div>
+            <div class="fcard"><div class="ficon">🔐</div><h3>Анти-краш</h3><p>Если админ делает опасное действие — бот просит пароль в ЛС. Не ввёл за 5 минут — откат и снятие роли.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🔨 Модерация <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">⚠️</div><h3>Варны и муты</h3><p>Варны с историей, мут ролью на 30s/15m/2h/3d/1w/1y, авто-размут по таймеру.</p></div>
+            <div class="fcard"><div class="ficon">👢</div><h3>Кик и бан</h3><p>Обычный и временный бан, авто-разбан по сроку, кик с причиной.</p></div>
+            <div class="fcard"><div class="ficon">🧹</div><h3>Автомодерация</h3><p>Мат (включая латиницу и обфускацию), капс, флуд, реклама, спойлеры, попрошайничество.</p></div>
+            <div class="fcard"><div class="ficon">📋</div><h3>Кастомные правила</h3><p>Свои правила через <code>/rules add</code>: слово, фраза или regex — и действие на выбор.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🗂️ Управление сервером <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">📦</div><h3>Бэкапы</h3><p>Снимок категорий, каналов, ролей и прав. Восстановление с сохранением позиций и overwrites.</p></div>
+            <div class="fcard"><div class="ficon">🏗️</div><h3>Билдер</h3><p>Создаёт категории, роли и каналы под игры одной командой. Wipe — если что-то пошло не так.</p></div>
+            <div class="fcard"><div class="ficon">🎭</div><h3>Реакции-роли</h3><p>Панель с эмодзи → роль. Один шаг: <code>/reactionpanel</code>.</p></div>
+            <div class="fcard"><div class="ficon">📜</div><h3>Правила</h3><p>Читает правила с канала, хранит текст, добавляет кастомные правила для автомодерации.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🎫 Поддержка <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">🎫</div><h3>Тикеты</h3><p>Панель с кнопками (жалоба, вопрос, предложение), приватные каналы, кнопка закрытия.</p></div>
+            <div class="fcard"><div class="ficon">📄</div><h3>Транскрипты</h3><p>HTML-история переписки уходит автору в ЛС при закрытии тикета.</p></div>
+            <div class="fcard"><div class="ficon">⭐</div><h3>Оценки</h3><p>После закрытия — кнопки 1–5. Оценка сохраняется в базе.</p></div>
+            <div class="fcard"><div class="ficon">⏰</div><h3>Авто-закрытие</h3><p>Если в тикете молчат N часов — бот сам закроет и удалит канал.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🏆 Активность <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">📈</div><h3>Ранги и XP</h3><p>XP за сообщения (15–25 раз в минуту) и за голос (5–10). Формула как у MEE6.</p></div>
+            <div class="fcard"><div class="ficon">🎁</div><h3>Роли за уровни</h3><p>Привязка роли к уровню через <code>/levelreward add</code>. Выдаётся автоматически.</p></div>
+            <div class="fcard"><div class="ficon">🏅</div><h3>Карточка ранга</h3><p><code>/rank</code> — уровень, XP, место, прогресс-бар. Текстом, без картинок.</p></div>
+            <div class="fcard"><div class="ficon">📊</div><h3>Топ сервера</h3><p><code>/levels</code> — топ-10 по XP с указанием уровня.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">📁 Логи <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">🗂️</div><h3>Единый канал</h3><p><code>/logs set #канал</code> — и все события идут туда, красивыми Embed'ами.</p></div>
+            <div class="fcard"><div class="ficon">🔊</div><h3>Голосовые события</h3><p>Кто зашёл, вышел, перешёл между каналами — всё фиксируется.</p></div>
+            <div class="fcard"><div class="ficon">🗑️</div><h3>Удаление сообщений</h3><p>Кто удалил, в каком канале и что именно было написано.</p></div>
+            <div class="fcard"><div class="ficon">📜</div><h3>Аудит действий</h3><p>Модерация, тикеты, роли, скрытые команды — всё в одном журнале.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🎲 Развлечения <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">🎲</div><h3>Кубики и монетка</h3><p><code>/roll</code>, <code>/dice</code>, <code>/coinflip</code> — быстро и без лишних слов.</p></div>
+            <div class="fcard"><div class="ficon">🎱</div><h3>Магический шар</h3><p><code>/8ball</code> — 12 ответов, от «да» до «лучше не знать».</p></div>
+            <div class="fcard"><div class="ficon">✊</div><h3>Камень-ножницы-бумага</h3><p><code>/rps</code> — с ботом, с цветным результатом.</p></div>
+            <div class="fcard"><div class="ficon">😄</div><h3>Мемы и викторина</h3><p><code>/meme</code> и <code>/trivia</code> — короткие, без спама.</p></div>
+          </div>
+        </div>
+
+        <div class="group">
+          <div class="group-title">🔐 Скрытое (только владелец) <span class="g-line"></span></div>
+          <div class="grid4">
+            <div class="fcard"><div class="ficon">🛡️</div><h3>Админ-команды</h3><p><code>/sadmin</code>, <code>/srole</code>, <code>/sperm</code>, <code>/srolecreate</code> — выдача ролей и прав.</p></div>
+            <div class="fcard"><div class="ficon">🧯</div><h3>Режим паники</h3><p><code>/spanic</code> — снимает опасные права со всех ролей разом.</p></div>
+            <div class="fcard"><div class="ficon">👥</div><h3>Доверенные роли</h3><p><code>/strust</code> — роли, которым можно пользоваться <code>/s*</code> командами.</p></div>
+            <div class="fcard"><div class="ficon">📜</div><h3>История</h3><p><code>/history</code> — кто, когда и какие права менял.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
       <div id="page-faq" class="page">
         <div class="page-head">
           <h2>Частые вопросы</h2>
-          <p>Коротко о настройке и работе VOX на сервере.</p>
+          <p>Коротко о том, как всё устроено.</p>
         </div>
         <div class="faq-list">
           <details class="faq" open>
-            <summary>Как работают слэш-команды бота?</summary>
-            <p>Введите символ <code>/</code> в любом текстовом канале сервера, чтобы увидеть список доступных команд VOX с подсказками параметров.</p>
+            <summary>Как начать пользоваться?</summary>
+            <p>Нажми «Пригласить» в шапке, выбери сервер и права. После добавления напиши <code>/help</code> в любом канале — бот покажет список команд.</p>
           </details>
           <details class="faq">
-            <summary>Как работает анти-рейд защита?</summary>
-            <p>Бот отслеживает резкие всплески удаления каналов, ролей или массовых банов и автоматически блокирует нарушителя, уведомляя владельца.</p>
+            <summary>Почему бот просит пароль в ЛС?</summary>
+            <p>Это анти-краш. Если админ делает что-то опасное (удаляет каналы, меняет права), бот просит подтвердить действие. Не ввёл пароль за 5 минут или ошибся 3 раза — действие откатится, а роль снимется. Создатель сервера пароль не вводит.</p>
           </details>
           <details class="faq">
-            <summary>Можно ли сохранить резервную копию каналов и ролей?</summary>
-            <p>Да, встроенная система бэкапов сохраняет структуру категорий, каналов, ролей и прав доступа в защищённую базу данных.</p>
+            <summary>Где хранятся данные?</summary>
+            <p>Всё лежит в SQLite на том же хостинге, где работает бот: <code>data/audit.db</code> и <code>data/secret_backups.db</code>. Ничего никуда не отправляется.</p>
+          </details>
+          <details class="faq">
+            <summary>Как сделать бэкап?</summary>
+            <p><code>/sbackup</code> — полный снимок. <code>/slist</code> — список, <code>/srestore</code> — восстановить. Позиции ролей, каналов, права и overwrites сохраняются.</p>
+          </details>
+          <details class="faq">
+            <summary>Можно ли менять правила автомодерации?</summary>
+            <p>Да. <code>/rules add</code> добавляет своё правило: слово, фразу или regex — и действие (варн, мут, кик, бан). Стандартные правила уже включены.</p>
+          </details>
+          <details class="faq">
+            <summary>Бот ловит мат латиницей?</summary>
+            <p>Да, за это отвечает <code>badwords-py</code>. Ловит <code>lox</code>, <code>xyi</code>, <code>l0x</code>, <code>х*й</code> и подобное.</p>
           </details>
         </div>
       </div>
@@ -252,7 +412,9 @@
   </main>
 
   <footer>
-    <div class="container">VOX Bot &copy; 2026 &bull; Защита и управление Discord-сервером</div>
+    <div class="container">
+      VOX Bot &copy; 2026 &bull; <a href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener">Добавить на сервер</a>
+    </div>
   </footer>
 
   <script>
@@ -291,8 +453,9 @@
 
         tabs.querySelector('[data-cat="all"]').onclick = (e) => selectCat('all', e.target);
         draw();
+        document.getElementById('stat-commands').textContent = items.length;
       } catch (e) {
-        status.textContent = 'Не удалось загрузить commands.json. Загрузите файл в репозиторий GitHub.';
+        status.textContent = 'Не удалось загрузить commands.json.';
       }
     }
 
@@ -360,6 +523,40 @@
 
     document.getElementById('search').addEventListener('input', draw);
     initCommands();
+
+    // Живое появление карточек при скролле
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.fcard').forEach(c => io.observe(c));
+
+    // Живые счётчики из stats.json (если есть)
+    async function loadStats() {
+      try {
+        const r = await fetch('stats.json?t=' + Date.now());
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.guilds !== undefined) document.getElementById('stat-guilds').textContent = d.guilds;
+        if (d.members !== undefined) document.getElementById('stat-members').textContent = d.members;
+        if (d.latency !== undefined) document.getElementById('mock-ping').textContent = d.latency;
+      } catch (e) {}
+    }
+    loadStats();
+    setInterval(loadStats, 15000);
+
+    // Имитация живого пинга в макете, если stats.json ещё нет
+    let fakePing = 24;
+    setInterval(() => {
+      if (document.getElementById('mock-ping').textContent === '—') {
+        fakePing = 20 + Math.floor(Math.random() * 12);
+        document.getElementById('mock-ping').textContent = fakePing;
+      }
+    }, 2500);
   </script>
 </body>
 </html>
