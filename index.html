@@ -399,7 +399,7 @@
       <div id="page-panel" class="page">
         <div class="page-head">
           <h2>Личный кабинет</h2>
-          <p>Войди через Discord, чтобы увидеть свои серверы, где есть VOX.</p>
+          <p>Войди через Discord, чтобы увидеть свои серверы и проверить, где есть VOX.</p>
         </div>
 
         <div id="cab-login" class="cab-login">
@@ -426,7 +426,7 @@
             <div class="pcard"><div class="lbl">🏓 Пинг</div><div class="val" id="c-latency">—</div></div>
           </div>
 
-          <h3 style="margin-bottom:12px;">📡 Твои серверы с VOX</h3>
+          <h3 style="margin-bottom:12px;">📡 Твои серверы</h3>
           <table class="panel-table" id="c-guilds-table">
             <thead><tr><th>Название</th><th>ID</th><th>Участники</th><th></th></tr></thead>
             <tbody id="c-guilds-body">
@@ -730,7 +730,7 @@
         }
       } catch (e) {}
     }
-    
+
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
