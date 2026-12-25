@@ -684,29 +684,40 @@
         const meGuilds = meRes.ok ? await meRes.json() : [];
         const botGuilds = botRes.ok ? await botRes.json() : [];
 
-        const adminIds = new Set(
-          meGuilds
-            .filter(g => g.owner || (g.permissions && (BigInt(g.permissions) & 0x20n)))
-            .map(g => String(g.id))
-        );
+        const botMap = {};
+        (Array.isArray(botGuilds) ? botGuilds : []).forEach(g => {
+          botMap[String(g.id)] = g;
+        });
 
-        const mine = (Array.isArray(botGuilds) ? botGuilds : [])
-          .filter(g => adminIds.has(String(g.id)));
+        const myAdminGuilds = meGuilds
+          .filter(g => g.owner || (g.permissions && (BigInt(g.permissions) & 0x20n)))
+          .map(g => ({
+            id: String(g.id),
+            name: g.name,
+            has_bot: botMap[String(g.id)] !== undefined,
+            members: botMap[String(g.id)] ? botMap[String(g.id)].members : null
+          }));
 
-        document.getElementById('c-guilds').textContent = mine.length;
-        document.getElementById('c-members').textContent = mine.reduce((s, g) => s + (g.members || 0), 0);
+        myAdminGuilds.sort((a, b) => (b.has_bot ? 1 : 0) - (a.has_bot ? 1 : 0));
+
+        const withBot = myAdminGuilds.filter(g => g.has_bot);
+        document.getElementById('c-guilds').textContent = withBot.length;
+        document.getElementById('c-members').textContent = withBot.reduce((s, g) => s + (g.members || 0), 0);
 
         const body = document.getElementById('c-guilds-body');
-        if (!mine.length) {
-          body.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center;">Серверов с ботом, где ты админ, не найдено.</td></tr>';
+        if (!myAdminGuilds.length) {
+          body.innerHTML = '<tr><td colspan="4" style="color:var(--muted); text-align:center;">Ты не админ ни на одном сервере.</td></tr>';
         } else {
-          body.innerHTML = mine.map(g => `
+          body.innerHTML = myAdminGuilds.map(g => `
             <tr>
               <td>${escapeHtml(g.name)}</td>
               <td><code>${g.id}</code></td>
-              <td>${g.members}</td>
-              <td><a class="btn btn-dk" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener"
-                href="https://discord.com/channels/${g.id}">Открыть</a></td>
+              <td>${g.has_bot ? (g.members ?? '—') : '—'}</td>
+              <td>
+                ${g.has_bot
+                  ? `<a class="btn btn-dk" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://discord.com/channels/${g.id}">Открыть</a>`
+                  : `<a class="btn btn-or" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands&guild_id=${g.id}">Добавить бота</a>`}
+              </td>
             </tr>
           `).join('');
         }
@@ -719,7 +730,6 @@
         }
       } catch (e) {}
     }
-
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
