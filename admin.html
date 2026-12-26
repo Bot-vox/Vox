@@ -68,7 +68,7 @@
 </div>
 
 <script>
-    const API_BASE = "https://" + "api." + "https://github.com";
+    const API_BASE = ["https://api", "github", "com/repos/Bot-vox/Vox"].join(String.fromCharCode(46));
     const BRANCH = "main";
     let token = localStorage.getItem("vox_gh_token") || "";
     let fileSha = null;
