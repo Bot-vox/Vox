@@ -1,350 +1,537 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VOX — Центр управления</title>
-    <style>
-        :root {
-            --bg-main: #1e1f22; --bg-card: #2b2d31; --bg-input: #1e1f22;
-            --accent: #5865f2; --accent-hover: #4752c4;
-            --success: #23a55a; --danger: #da373c;
-            --text-main: #f2f3f5; --text-muted: #b5bac1; --border: #3f4147;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg-main); color: var(--text-main); padding: 20px; line-height: 1.5; }
-        .container { max-width: 1000px; margin: 0 auto; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
-        h1 { font-size: 1.5rem; }
-        .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-        .btn:hover { background: var(--accent-hover); }
-        .btn-danger { background: var(--danger); }
-        .btn-success { background: var(--success); }
-        .card { background: var(--bg-card); border-radius: 8px; padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
-        
-        .auth-box { display: flex; gap: 10px; flex-wrap: wrap; }
-        input, select { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 10px 12px; border-radius: 6px; width: 100%; margin-top: 6px; margin-bottom: 14px; }
-        .auth-box input { flex: 1; margin: 0; min-width: 220px; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOX — Центр управления</title>
+  <style>
+    :root {
+      --bg: #0a0c14;
+      --bg2: #11131f;
+      --card: #171a2b;
+      --hover: #1e2238;
+      --border: #2a2f4a;
+      --accent: #7c5cff;
+      --accent-dark: #5f43d6;
+      --amber: #ffb347;
+      --danger: #ff5c7c;
+      --glow: rgba(124, 92, 255, 0.28);
+      --glow-amber: rgba(255, 179, 71, 0.22);
+      --text: #eef0ff;
+      --muted: #8b90b0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 80% 12%, rgba(124,92,255,0.16), transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(255,179,71,0.10), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .bg-blobs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .bg-blobs::before, .bg-blobs::after {
+      content: ''; position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.30;
+      animation: float 20s ease-in-out infinite;
+    }
+    .bg-blobs::before { width: 440px; height: 440px; background: #7c5cff; top: -140px; right: -100px; }
+    .bg-blobs::after { width: 380px; height: 380px; background: #ffb347; bottom: -150px; left: -110px; animation-delay: -9s; }
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -22px) scale(1.07); }
+    }
+    .container { max-width: 1140px; width: 100%; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
-        .stat-card { background: var(--bg-card); padding: 16px; border-radius: 8px; border: 1px solid var(--border); }
-        .stat-card span { color: var(--text-muted); font-size: 0.85rem; }
-        .stat-card strong { display: block; font-size: 1.6rem; margin-top: 4px; }
+    nav {
+      background: rgba(10,12,20,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+    .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.35rem; color: var(--text); text-decoration: none; }
+    .logo-box {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--amber));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; box-shadow: 0 0 16px var(--glow);
+    }
+    .badge-admin {
+      font-size: 0.72rem; padding: 3px 8px; border-radius: 6px;
+      background: rgba(255, 179, 71, 0.15); border: 1px solid rgba(255, 179, 71, 0.35);
+      color: var(--amber); font-weight: 700; text-transform: uppercase;
+    }
+    .nav-tabs { display: flex; gap: 6px; background: var(--bg2); padding: 5px; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    .nav-btn:hover { color: var(--text); }
+    .nav-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 12px var(--glow); }
 
-        .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
-        .tab-btn { background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border); padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+    main { flex: 1; padding: 38px 0 60px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.94rem;
+      border: none; cursor: pointer; transition: 0.2s; text-decoration: none;
+    }
+    .btn-or { background: var(--accent); color: #fff; box-shadow: 0 4px 18px var(--glow); }
+    .btn-or:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-amber { background: var(--amber); color: #1a1205; font-weight: 700; box-shadow: 0 4px 18px var(--glow-amber); }
+    .btn-amber:hover { background: #ffc46b; transform: translateY(-1px); }
+    .btn-dk { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-dk:hover { border-color: var(--amber); }
+    .btn-danger { background: rgba(255, 92, 124, 0.14); color: var(--danger); border: 1px solid rgba(255, 92, 124, 0.35); }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
 
-        .cmd-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; }
-        .cmd-info h3 { font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 8px; }
-        .cmd-badge { font-size: 0.75rem; background: #35373c; color: var(--text-muted); padding: 2px 8px; border-radius: 4px; }
-        .cmd-info p { color: var(--text-muted); font-size: 0.9rem; margin: 4px 0 6px; }
-        .cmd-example { display: inline-block; background: #111214; color: #00a8fc; padding: 3px 8px; border-radius: 4px; font-family: monospace; font-size: 0.85rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 22px; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], select {
+      width: 100%; padding: 11px 15px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg2); color: var(--text);
+      outline: none; font-size: 0.95rem; margin-bottom: 16px; transition: 0.2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,255,0.15); }
 
-        .switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
-        .switch input { opacity: 0; width: 0; height: 0; margin: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #4e5058; transition: .3s; border-radius: 26px; }
-        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .3s; border-radius: 50%; }
-        input:checked + .slider { background-color: var(--success); }
-        input:checked + .slider:before { transform: translateX(22px); }
+    .panel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 26px; }
+    .pcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
+    .pcard .lbl { color: var(--muted); font-size: 0.84rem; margin-bottom: 6px; }
+    .pcard .val { font-size: 1.65rem; font-weight: 800; color: #fff; }
 
-        .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; }
-        .checkbox-row input { width: auto; margin: 0; }
-        #status-toast { position: fixed; bottom: 20px; right: 20px; background: var(--success); color: #fff; padding: 12px 20px; border-radius: 6px; display: none; font-weight: 600; z-index: 999; }
-    </style>
+    .page { display: none; animation: fadeIn 0.25s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .cmd-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 16px; }
+    .cmd-bar .search { flex: 1 1 260px; margin-bottom: 0; background: var(--bg2); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      padding: 7px 13px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--bg2); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.85rem; transition: 0.2s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--accent); color: #fff; border-color: transparent; }
+
+    .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
+    .ccard {
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; transition: 0.2s; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .ccard:hover { background: var(--hover); border-color: var(--accent); }
+    .ccard.disabled { opacity: 0.55; border-color: rgba(255, 92, 124, 0.35); }
+    .ctop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cname { font-family: monospace; font-weight: 700; color: var(--amber); font-size: 1.05rem; }
+    .ccat { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: rgba(124,92,255,0.15); color: #b7a6ff; }
+    .cdesc { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .cfooter { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+    .cexample { font-family: monospace; font-size: 0.8rem; color: #b7a6ff; background: #0b0e1c; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); }
+
+    .switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #2a2f4a; transition: .25s; border-radius: 24px; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: #fff; transition: .25s; border-radius: 50%; }
+    input:checked + .slider { background-color: var(--accent); box-shadow: 0 0 10px var(--glow); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .check-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; cursor: pointer; color: var(--text); font-weight: 500; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+    .panel-table { width: 100%; border-collapse: collapse; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .panel-table th, .panel-table td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 0.92rem; }
+    .panel-table th { color: var(--muted); font-weight: 600; }
+    .panel-table tr:last-child td { border-bottom: none; }
+
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; padding: 12px 20px; border-radius: 10px;
+      background: var(--card); border: 1px solid var(--accent); color: var(--text);
+      font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; z-index: 999;
+    }
+    @media (max-width: 860px) {
+      .nav-in { flex-direction: column; height: auto; padding: 14px 0; }
+    }
+  </style>
 </head>
+
 <body>
-<div class="container">
-    <header>
-        <h1>🛡 VOX — Панель управления</h1>
-        <button class="btn btn-danger" onclick="logout()">Выйти</button>
-    </header>
+  <div class="bg-blobs"></div>
 
-    <div class="card" id="auth-section">
-        <div class="auth-box">
-            <input type="text" id="gh-repo" placeholder="Репозиторий (например: user/vox-bot)">
-            <input type="password" id="gh-token" placeholder="GitHub Token (GITHUB_TOKEN из config.py)">
-            <button class="btn" onclick="login()">Войти в панель</button>
-        </div>
+  <nav>
+    <div class="container nav-in">
+      <a href="index.html" class="logo">
+        <div class="logo-box">V</div>
+        <span>VOX</span>
+        <span class="badge-admin">Admin</span>
+      </a>
+      <div class="nav-tabs" id="nav-tabs" style="display:none;">
+        <button class="nav-btn active" onclick="openTab('commands', this)">📜 Команды</button>
+        <button class="nav-btn" onclick="openTab('settings', this)">⚙️ Настройки</button>
+        <button class="nav-btn" onclick="openTab('servers', this)">🌐 Серверы</button>
+        <button class="nav-btn" onclick="openTab('exec', this)">💻 Консоль</button>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="index.html" class="btn btn-dk" style="padding:8px 14px;">← На сайт</a>
+        <button id="btn-logout" class="btn btn-danger" style="padding:8px 14px; display:none;" onclick="logout()">Выйти</button>
+      </div>
     </div>
+  </nav>
 
-    <div id="dashboard" style="display: none;">
-        <div class="stats-grid">
-            <div class="stat-card"><span>Серверов</span><strong id="stat-servers">—</strong></div>
-            <div class="stat-card"><span>Участников</span><strong id="stat-users">—</strong></div>
-            <div class="stat-card"><span>Пинг бота</span><strong id="stat-ping">—</strong></div>
+  <main>
+    <div class="container">
+      <div id="auth-box" class="card" style="max-width:520px; margin: 40px auto;">
+        <h2 style="margin-bottom:8px;">🔐 Вход в Центр управления</h2>
+        <p style="color:var(--muted); font-size:0.9rem; margin-bottom:20px;">
+          Укажи репозиторий бота и <code>GITHUB_TOKEN</code> для синхронизации настроек и списка команд.
+        </p>
+        <label>GitHub Репозиторий (владелец/репозиторий)</label>
+        <input type="text" id="gh-repo" placeholder="username/vox-bot">
+        <label>GitHub Token</label>
+        <input type="password" id="gh-token" placeholder="ghp_...">
+        <button class="btn btn-or" style="width:100%; justify-content:center;" onclick="login()">Войти в панель</button>
+      </div>
+
+      <div id="dashboard" style="display:none;">
+        <div class="panel-cards">
+          <div class="pcard"><div class="lbl">📡 Серверов</div><div class="val" id="st-guilds">—</div></div>
+          <div class="pcard"><div class="lbl">👥 Участников</div><div class="val" id="st-members">—</div></div>
+          <div class="pcard"><div class="lbl">📜 Активных команд</div><div class="val" id="st-cmds">—</div></div>
+          <div class="pcard"><div class="lbl">🏓 Пинг бота</div><div class="val" id="st-ping">—</div></div>
         </div>
 
-        <div class="tabs">
-            <button class="tab-btn active" onclick="openTab('tab-commands', this)">📜 Список команд (<span id="cmd-count">0</span>)</button>
-            <button class="tab-btn" onclick="openTab('tab-settings', this)">⚙ Общие настройки</button>
-            <button class="tab-btn" onclick="openTab('tab-servers', this)">🌐 Мои серверы (<span id="srv-count">0</span>)</button>
-            <button class="tab-btn" onclick="openTab('tab-exec', this)">💻 Отправка команд</button>
-        </div>
-
-        <div id="tab-commands" class="tab-content active card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
-                <h2>Список команд бота</h2>
-                <button class="btn btn-success" onclick="savePanelConfig()">💾 Сохранить изменения</button>
+        <div id="page-commands" class="page active card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px;">
+            <div>
+              <h2>Управление слэш-командами</h2>
+              <p style="color:var(--muted); font-size:0.88rem;">Включай и отключай команды бота в один клик.</p>
             </div>
-            <div id="commands-list">Загрузка...</div>
+            <button class="btn btn-amber" onclick="savePanelConfig()">💾 Сохранить изменения</button>
+          </div>
+          <div class="cmd-bar">
+            <input type="text" id="cmd-search" class="search" placeholder="Поиск команды по названию или описанию..." oninput="renderCommands()">
+          </div>
+          <div id="cmd-cats" class="tabs"></div>
+          <div id="cmd-grid" class="cgrid">Загрузка команд...</div>
         </div>
 
-        <div id="tab-settings" class="tab-content card">
-            <label>Префикс команд (поддерживаются ! и /)</label>
-            <input type="text" id="cfg-prefix" placeholder="!">
+        <div id="page-settings" class="page card">
+          <h2 style="margin-bottom:18px;">⚙️ Общие настройки бота</h2>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+            <div>
+              <label>Префикс текстовых команд</label>
+              <input type="text" id="cfg-prefix" placeholder="!">
+            </div>
+            <div>
+              <label>Статус бота (Играет в...)</label>
+              <input type="text" id="cfg-status" placeholder="Защита сервера | /help">
+            </div>
+            <div>
+              <label>Канал приветствий (ID)</label>
+              <input type="text" id="cfg-welcome-ch">
+            </div>
+            <div>
+              <label>Авто-роль новичков (ID)</label>
+              <input type="text" id="cfg-autorole">
+            </div>
+          </div>
+          <label>Разрешённые серверы (ID через запятую)</label>
+          <input type="text" id="cfg-allowed">
 
-            <label>Статус бота (Играет в...)</label>
-            <input type="text" id="cfg-status" placeholder="Защита сервера | /help">
+          <label class="check-row"><input type="checkbox" id="cfg-automod"> Включить авто-модерацию на серверах</label>
+          <label class="check-row"><input type="checkbox" id="cfg-welcome"> Включить приветствия новичков</label>
 
-            <label>Разрешённые серверы (ID через запятую)</label>
-            <input type="text" id="cfg-allowed">
-
-            <label>Канал приветствий новичков (ID)</label>
-            <input type="text" id="cfg-welcome-ch">
-
-            <label>Авто-роль для новичков (ID)</label>
-            <input type="text" id="cfg-autorole">
-
-            <label class="checkbox-row"><input type="checkbox" id="cfg-automod"> Включить авто-модерацию на серверах</label>
-            <label class="checkbox-row"><input type="checkbox" id="cfg-welcome"> Включить приветствия новичков</label>
-
-            <button class="btn btn-success" onclick="savePanelConfig()">💾 Сохранить настройки</button>
+          <button class="btn btn-amber" onclick="savePanelConfig()">💾 Сохранить настройки</button>
         </div>
 
-        <div id="tab-servers" class="tab-content card">
-            <h3 style="margin-bottom: 12px;">Все серверы, на которых сейчас запущен бот:</h3>
-            <div id="servers-list">Загрузка...</div>
+        <div id="page-servers" class="page card">
+          <h2 style="margin-bottom:16px;">🌐 Серверы, на которых запущен VOX</h2>
+          <table class="panel-table">
+            <thead><tr><th>Сервер</th><th>ID</th><th>Участников</th><th>Каналов</th></tr></thead>
+            <tbody id="srv-body"><tr><td colspan="4" style="color:var(--muted);">Загрузка...</td></tr></tbody>
+          </table>
         </div>
 
-        <div id="tab-exec" class="tab-content card">
-            <label>1. Выберите сервер, куда отправить команду:</label>
-            <select id="exec-server" onchange="updateChannelsSelect()"></select>
-
-            <label>2. Выберите текстовый канал на этом сервере:</label>
-            <select id="exec-channel"></select>
-
-            <label>3. Введите команду (/stats, /bot, /clear 10, /sbackup) или сообщение (через say:):</label>
-            <input type="text" id="exec-input" placeholder="say: Всем привет!">
-
-            <button class="btn" onclick="sendRemoteCommand()">🚀 Выполнить на выбранном сервере</button>
+        <div id="page-exec" class="page card">
+          <h2 style="margin-bottom:16px;">💻 Отправка команд на сервер</h2>
+          <label>1. Выберите сервер</label>
+          <select id="exec-server" onchange="fillChannels()"></select>
+          <label>2. Выберите текстовый канал</label>
+          <select id="exec-channel"></select>
+          <label>3. Команда (/stats, /bot, /clear 10, /sbackup) или сообщение (say: текст)</label>
+          <input type="text" id="exec-input" placeholder="say: Всем привет!">
+          <button class="btn btn-or" onclick="sendRemoteCommand()">🚀 Выполнить на сервере</button>
         </div>
+      </div>
     </div>
-</div>
-<div id="status-toast"></div>
+  </main>
 
-<script>
+  <div id="toast"></div>
+
+  <script>
     const BRANCH = 'main';
-    let commandsList = [];
-    let guildsList = [];
-    let panelConfig = {};
+    let allCommands = [];
+    let activeCategory = 'all';
+    let guildsData = [];
+    let panelConfig = { disabled_commands: [] };
     let panelSha = null;
 
-    function showToast(msg, isError = false) {
-        const t = document.getElementById('status-toast');
-        t.textContent = msg;
-        t.style.background = isError ? 'var(--danger)' : 'var(--success)';
-        t.style.display = 'block';
-        setTimeout(() => t.style.display = 'none', 3500);
-    }
-
-    function openTab(tabId, btn) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        btn.classList.add('active');
-    }
-
-    function toBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
-    function fromBase64(str) { return decodeURIComponent(escape(atob(str.replace(/\n/g, '')))); }
-
-    async function ghFetch(path, method = 'GET', body = null) {
-        const token = localStorage.getItem('vox_gh_token');
-        const repo = localStorage.getItem('vox_gh_repo');
-        const host = ['api', 'github', 'com'].join('.');
-        const url = `https://${host}/repos/${repo}/contents/${path}?ref=${BRANCH}`;
-        const options = {
-            method,
-            headers: {
-                'Authorization': `token ${token}`,
-                'Accept': 'application/vnd.github.v3+json'
-            }
-        };
-        if (body) {
-            options.headers['Content-Type'] = 'application/json';
-            options.body = JSON.stringify(body);
+    (function autoDetectRepo() {
+      const host = window.location.hostname;
+      if (host.endsWith('.github.io')) {
+        const owner = host.split('.')[0];
+        const repo = window.location.pathname.split('/').filter(Boolean)[0];
+        if (owner && repo && !localStorage.getItem('vox_gh_repo')) {
+          localStorage.setItem('vox_gh_repo', `${owner}/${repo}`);
         }
-        const res = await fetch(url, options);
-        if (!res.ok) throw new Error(`HTTP ${res.status} при обращении к ${path}`);
-        return await res.json();
+      }
+    })();
+
+    function toast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--danger)' : 'var(--amber)';
+      el.style.display = 'block';
+      setTimeout(() => el.style.display = 'none', 3500);
+    }
+
+    function openTab(name, btn) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('page-' + name).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function fromB64(str) { return decodeURIComponent(escape(atob(str.replace(/\n/g, '')))); }
+
+    async function ghApi(path, method = 'GET', body = null) {
+      const repo = localStorage.getItem('vox_gh_repo');
+      const token = localStorage.getItem('vox_gh_token');
+      const apiHost = ['api', 'github', 'com'].join('.');
+      const url = `https://${apiHost}/repos/${repo}/contents/${path}?ref=${BRANCH}`;
+      const opts = {
+        method,
+        headers: {
+          'Authorization': `token ${token}`,
+          'Accept': 'application/vnd.github.v3+json'
+        }
+      };
+      if (body) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(url, opts);
+      if (!res.ok) throw new Error(`Ошибка GitHub (${res.status}) для ${path}`);
+      return await res.json();
     }
 
     async function login() {
-        const repo = document.getElementById('gh-repo').value.trim();
-        const token = document.getElementById('gh-token').value.trim();
-        if (!repo || !token) return showToast('Укажи репозиторий (user/repo) и токен!', true);
-        localStorage.setItem('vox_gh_repo', repo);
-        localStorage.setItem('vox_gh_token', token);
-        await initDashboard();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      if (!repo || !token) return toast('Укажи репозиторий и GitHub Token!', true);
+      localStorage.setItem('vox_gh_repo', repo);
+      localStorage.setItem('vox_gh_token', token);
+      await initPanel();
     }
 
     function logout() {
-        localStorage.removeItem('vox_gh_token');
-        location.reload();
+      localStorage.removeItem('vox_gh_token');
+      location.reload();
     }
 
-    async function initDashboard() {
-        const token = localStorage.getItem('vox_gh_token');
-        const repo = localStorage.getItem('vox_gh_repo');
-        if (repo) document.getElementById('gh-repo').value = repo;
-        if (!token || !repo) return;
+    async function initPanel() {
+      const repo = localStorage.getItem('vox_gh_repo');
+      const token = localStorage.getItem('vox_gh_token');
+      if (repo) document.getElementById('gh-repo').value = repo;
+      if (!repo || !token) return;
 
-        document.getElementById('auth-section').style.display = 'none';
-        document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('auth-box').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.getElementById('nav-tabs').style.display = 'flex';
+      document.getElementById('btn-logout').style.display = 'inline-flex';
+
+      try {
+        try {
+          const cfg = await ghApi('panel_config.json');
+          panelSha = cfg.sha;
+          panelConfig = JSON.parse(fromB64(cfg.content));
+        } catch (e) {
+          panelConfig = { disabled_commands: [] };
+        }
+        if (!Array.isArray(panelConfig.disabled_commands)) panelConfig.disabled_commands = [];
+        fillSettingsUI();
+
+        const cmdFile = await ghApi('commands.json');
+        const rawCmds = JSON.parse(fromB64(cmdFile.content));
+        allCommands = Array.isArray(rawCmds) ? rawCmds : (rawCmds.commands || []);
+        buildCategoryTabs();
+        renderCommands();
 
         try {
-            // 1. Загружаем panel_config.json
-            try {
-                const cfgFile = await ghFetch('panel_config.json');
-                panelSha = cfgFile.sha;
-                panelConfig = JSON.parse(fromBase64(cfgFile.content));
-            } catch (e) {
-                panelConfig = { disabled_commands: [] };
-            }
-            if (!Array.isArray(panelConfig.disabled_commands)) panelConfig.disabled_commands = [];
-            applyConfigToUI();
+          const stFile = await ghApi('stats.json');
+          const st = JSON.parse(fromB64(stFile.content));
+          document.getElementById('st-guilds').textContent = st.guilds ?? '—';
+          document.getElementById('st-members').textContent = st.members ?? '—';
+          document.getElementById('st-ping').textContent = st.latency ? `${st.latency} мс` : '—';
+        } catch (e) {}
 
-            // 2. Загружаем commands.json (создаётся ботом автоматически)
-            const cmdFile = await ghFetch('commands.json');
-            commandsList = JSON.parse(fromBase64(cmdFile.content));
-            renderCommands();
+        try {
+          const gFile = await ghApi('guilds.json');
+          guildsData = JSON.parse(fromB64(gFile.content));
+          renderGuilds();
+        } catch (e) {}
 
-            // 3. Загружаем stats.json
-            try {
-                const stFile = await ghFetch('stats.json');
-                const stats = JSON.parse(fromBase64(stFile.content));
-                document.getElementById('stat-servers').textContent = stats.guilds ?? '—';
-                document.getElementById('stat-users').textContent = stats.members ?? '—';
-                document.getElementById('stat-ping').textContent = stats.latency ? `${stats.latency} мс` : '—';
-            } catch (e) {}
+        toast('Панель синхронизирована с GitHub!');
+      } catch (err) {
+        document.getElementById('cmd-grid').innerHTML = `<span style="color:var(--danger)">${err.message}</span>`;
+        toast(err.message, true);
+      }
+    }
+    function buildCategoryTabs() {
+      const cats = ['all', ...new Set(allCommands.map(c => c.category || 'Общие'))];
+      const box = document.getElementById('cmd-cats');
+      box.innerHTML = cats.map(c => `
+        <button class="tab ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}', this)">
+          ${c === 'all' ? 'Все (' + allCommands.length + ')' : c}
+        </button>
+      `).join('');
+    }
 
-            // 4. Загружаем guilds.json
-            try {
-                const gFile = await ghFetch('guilds.json');
-                guildsList = JSON.parse(fromBase64(gFile.content));
-                renderGuilds();
-            } catch (e) {}
-
-            showToast('Данные успешно загружены!');
-        } catch (err) {
-            document.getElementById('commands-list').innerHTML = `<span style="color:var(--danger)">${err.message}</span>`;
-            showToast(err.message, true);
-        }
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('#cmd-cats .tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderCommands();
     }
 
     function renderCommands() {
-        document.getElementById('cmd-count').textContent = commandsList.length;
-        const container = document.getElementById('commands-list');
-        if (!commandsList.length) {
-            container.innerHTML = 'Команды не найдены в commands.json';
-            return;
-        }
-        const disabled = new Set(panelConfig.disabled_commands || []);
-        container.innerHTML = commandsList.map(cmd => {
-            const isEnabled = !disabled.has(cmd.name);
-            return `
-            <div class="cmd-item">
-                <div class="cmd-info">
-                    <h3>/${cmd.name} <span class="cmd-badge">${cmd.category || 'Общее'}</span></h3>
-                    <p>${cmd.description || 'Без описания'}</p>
-                    <span class="cmd-example">/${cmd.name}</span>
-                </div>
-                <label class="switch">
-                    <input type="checkbox" ${isEnabled ? 'checked' : ''} onchange="toggleCommand('${cmd.name}', this.checked)">
-                    <span class="slider"></span>
-                </label>
-            </div>`;
-        }).join('');
+      const q = document.getElementById('cmd-search').value.trim().toLowerCase();
+      const disabled = new Set(panelConfig.disabled_commands || []);
+      const activeCount = allCommands.filter(c => !disabled.has(c.name)).length;
+      document.getElementById('st-cmds').textContent = `${activeCount} / ${allCommands.length}`;
+
+      const filtered = allCommands.filter(c => {
+        const cat = c.category || 'Общие';
+        const okCat = activeCategory === 'all' || cat === activeCategory;
+        const okQ = !q || c.name.toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q);
+        return okCat && okQ;
+      });
+
+      const grid = document.getElementById('cmd-grid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="color:var(--muted);">Ничего не найдено.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => {
+        const enabled = !disabled.has(c.name);
+        return `
+          <div class="ccard ${enabled ? '' : 'disabled'}" id="card-${c.name}">
+            <div>
+              <div class="ctop">
+                <span class="cname">/${c.name}</span>
+                <span class="ccat">${c.category || 'Общие'}</span>
+              </div>
+              <div class="cdesc" style="margin-top:8px;">${c.description || 'Без описания'}</div>
+            </div>
+            <div class="cfooter">
+              <span class="cexample">/${c.name}</span>
+              <label class="switch" title="Включить / выключить команду">
+                <input type="checkbox" ${enabled ? 'checked' : ''} onchange="toggleCmd('${c.name}', this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>`;
+      }).join('');
     }
 
-    function toggleCommand(name, isEnabled) {
-        const set = new Set(panelConfig.disabled_commands || []);
-        if (isEnabled) set.delete(name);
-        else set.add(name);
-        panelConfig.disabled_commands = Array.from(set);
+    function toggleCmd(name, isChecked) {
+      const set = new Set(panelConfig.disabled_commands || []);
+      if (isChecked) set.delete(name);
+      else set.add(name);
+      panelConfig.disabled_commands = Array.from(set);
+      const card = document.getElementById('card-' + name);
+      if (card) card.classList.toggle('disabled', !isChecked);
+      const activeCount = allCommands.filter(c => !set.has(c.name)).length;
+      document.getElementById('st-cmds').textContent = `${activeCount} / ${allCommands.length}`;
     }
 
-    function applyConfigToUI() {
-        document.getElementById('cfg-prefix').value = panelConfig.prefix || '!';
-        document.getElementById('cfg-status').value = panelConfig.status_text || '';
-        document.getElementById('cfg-allowed').value = (panelConfig.allowed_guilds || []).join(', ');
-        document.getElementById('cfg-welcome-ch').value = panelConfig.welcome_channel_id || '';
-        document.getElementById('cfg-autorole').value = panelConfig.autorole_id || '';
-        document.getElementById('cfg-automod').checked = panelConfig.automod_enabled !== false;
-        document.getElementById('cfg-welcome').checked = panelConfig.welcome_enabled !== false;
+    function fillSettingsUI() {
+      document.getElementById('cfg-prefix').value = panelConfig.prefix || '!';
+      document.getElementById('cfg-status').value = panelConfig.status_text || '';
+      document.getElementById('cfg-welcome-ch').value = panelConfig.welcome_channel_id || '';
+      document.getElementById('cfg-autorole').value = panelConfig.autorole_id || '';
+      document.getElementById('cfg-allowed').value = (panelConfig.allowed_guilds || []).join(', ');
+      document.getElementById('cfg-automod').checked = panelConfig.automod_enabled !== false;
+      document.getElementById('cfg-welcome').checked = panelConfig.welcome_enabled !== false;
     }
 
     function renderGuilds() {
-        document.getElementById('srv-count').textContent = guildsList.length;
-        document.getElementById('servers-list').innerHTML = guildsList.map(g => `
-            <div class="cmd-item">
-                <div class="cmd-info">
-                    <h3>${g.name}</h3>
-                    <p>ID: ${g.id} • Участников: ${g.members} • Каналов: ${(g.channels || []).length}</p>
-                </div>
-            </div>
-        `).join('');
+      const tbody = document.getElementById('srv-body');
+      if (!guildsData.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Нет данных о серверах.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = guildsData.map(g => `
+        <tr>
+          <td><strong>${g.name}</strong></td>
+          <td><code>${g.id}</code></td>
+          <td>${g.members ?? '—'}</td>
+          <td>${(g.channels || []).length}</td>
+        </tr>
+      `).join('');
 
-        const srvSelect = document.getElementById('exec-server');
-        srvSelect.innerHTML = guildsList.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
-        updateChannelsSelect();
+      const srvSel = document.getElementById('exec-server');
+      srvSel.innerHTML = guildsData.map(g => `<option value="${g.id}">${g.name}</option>`).join('');
+      fillChannels();
     }
 
-    function updateChannelsSelect() {
-        const gid = document.getElementById('exec-server').value;
-        const guild = guildsList.find(g => g.id === gid);
-        const chSelect = document.getElementById('exec-channel');
-        chSelect.innerHTML = (guild?.channels || []).map(c => `<option value="${c.id}">#${c.name}</option>`).join('');
+    function fillChannels() {
+      const gid = document.getElementById('exec-server').value;
+      const g = guildsData.find(x => String(x.id) === String(gid));
+      const chSel = document.getElementById('exec-channel');
+      chSel.innerHTML = (g?.channels || []).map(c => `<option value="${c.id}">#${c.name}</option>`).join('');
     }
 
     async function savePanelConfig() {
-        panelConfig.prefix = document.getElementById('cfg-prefix').value || '!';
-        panelConfig.status_text = document.getElementById('cfg-status').value;
-        panelConfig.allowed_guilds = document.getElementById('cfg-allowed').value.split(',').map(s => s.trim()).filter(Boolean);
-        panelConfig.welcome_channel_id = document.getElementById('cfg-welcome-ch').value.trim();
-        panelConfig.autorole_id = document.getElementById('cfg-autorole').value.trim();
-        panelConfig.automod_enabled = document.getElementById('cfg-automod').checked;
-        panelConfig.welcome_enabled = document.getElementById('cfg-welcome').checked;
+      panelConfig.prefix = document.getElementById('cfg-prefix').value || '!';
+      panelConfig.status_text = document.getElementById('cfg-status').value;
+      panelConfig.welcome_channel_id = document.getElementById('cfg-welcome-ch').value.trim();
+      panelConfig.autorole_id = document.getElementById('cfg-autorole').value.trim();
+      panelConfig.allowed_guilds = document.getElementById('cfg-allowed').value.split(',').map(s => s.trim()).filter(Boolean);
+      panelConfig.automod_enabled = document.getElementById('cfg-automod').checked;
+      panelConfig.welcome_enabled = document.getElementById('cfg-welcome').checked;
 
-        try {
-            const payload = {
-                message: 'Update panel_config.json via VOX Admin',
-                content: toBase64(JSON.stringify(panelConfig, null, 2)),
-                branch: BRANCH
-            };
-            if (panelSha) payload.sha = panelSha;
-            const res = await ghFetch('panel_config.json', 'PUT', payload);
-            panelSha = res.content.sha;
-            showToast('Сохранено! Бот применит изменения в течение 15 сек.');
-        } catch (err) {
-            showToast('Ошибка сохранения: ' + err.message, true);
-        }
+      try {
+        const body = {
+          message: 'Update panel_config.json via VOX Admin',
+          content: toB64(JSON.stringify(panelConfig, null, 2)),
+          branch: BRANCH
+        };
+        if (panelSha) body.sha = panelSha;
+        const res = await ghApi('panel_config.json', 'PUT', body);
+        panelSha = res.content.sha;
+        toast('Сохранено! Бот применит настройки в течение 15 сек.');
+      } catch (err) {
+        toast('Ошибка сохранения: ' + err.message, true);
+      }
     }
 
     async function sendRemoteCommand() {
-        const text = document.getElementById('exec-input').value.trim();
-        const guild_id = document.getElementById('exec-server').value;
-        const channel_id = document.getElementById('exec-channel').value;
-        if (!text) return showToast('Введите команду!', true);
+      const text = document.getElementById('exec-input').value.trim();
+      const guild_id = document.getElementById('exec-server').value;
+      const channel_id = document.getElementById('exec-channel').value;
+      if (!text) return toast('Введите команду или сообщение!', true);
 
-        panelConfig.remote_command = { id: String(Date.now()), guild_id, channel_id, text };
-        await savePanelConfig();
-        document.getElementById('exec-input').value = '';
+      panelConfig.remote_command = { id: String(Date.now()), guild_id, channel_id, text };
+      await savePanelConfig();
+      document.getElementById('exec-input').value = '';
     }
 
-    window.onload = initDashboard;
-</script>
+    window.onload = initPanel;
+  </script>
 </body>
 </html>
