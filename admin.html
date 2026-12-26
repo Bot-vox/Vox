@@ -162,7 +162,7 @@
         toast.textContent = msg;
         toast.style.background = isError ? 'var(--danger)' : 'var(--success)';
         toast.style.display = 'block';
-        setTimeout(() => toast.style.display = 'none', 3000);
+        setTimeout(() => toast.style.display = 'none', 4000);
     }
 
     function openTab(tabId, btn) {
@@ -192,7 +192,7 @@
         };
         if (body) options.body = JSON.stringify(body);
         const res = await fetch(url, options);
-        if (!res.ok) throw new Error(`Ошибка GitHub API: ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} (${path})`);
         return await res.json();
     }
 
@@ -227,11 +227,12 @@
                 configData = JSON.parse(fromBase64(cfgFile.content));
                 applyConfigToUI();
             } catch (e) {
-                console.warn('config.json не найден или пуст');
+                console.warn('config.json не найден:', e);
             }
             showToast('Подключено к GitHub!');
         } catch (err) {
-            showToast('Не удалось загрузить файлы. Проверь токен и настройки GH_CONFIG!', true);
+            document.getElementById('commands-list').innerHTML = `<span style="color:var(--danger)">Ошибка: ${err.message}. Проверь GH_CONFIG и наличие файла commands.json в репозитории.</span>`;
+            showToast('Ошибка загрузки из GitHub!', true);
             console.error(err);
         }
     }
@@ -273,8 +274,7 @@
             commandsSha = res.content.sha;
             showToast('Состояние команд сохранено в GitHub!');
         } catch (err) {
-            showToast('Ошибка при сохранении команд!', true);
-            console.error(err);
+            showToast('Ошибка сохранения команд: ' + err.message, true);
         }
     }
 
@@ -317,7 +317,7 @@
             configSha = res.content.sha;
             showToast('Настройки сохранены!');
         } catch (err) {
-            showToast('Ошибка сохранения настроек!', true);
+            showToast('Ошибка сохранения настроек: ' + err.message, true);
         }
     }
 
