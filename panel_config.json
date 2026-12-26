@@ -7,9 +7,9 @@
   "autorole_id": "",
   "allowed_guilds": [],
   "remote_command": {
-    "id": 1798302279580,
+    "id": 1798302532383,
     "guild_id": "1436991936643731488",
     "channel_id": "1585294188201644072",
-    "text": "/say ПРИВЕТ ВСЕМ"
+    "text": "say: ВСЕМ ПРИВЕТ"
   }
 }
