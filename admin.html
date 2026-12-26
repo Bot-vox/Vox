@@ -233,7 +233,7 @@
             document.getElementById("cfg-prefix").value = c.prefix || "!";
             document.getElementById("cfg-status").value = c.status_text || "";
             document.getElementById("cfg-welcome-ch").value = c.welcome_channel_id || "";
-            document.getElementById("cfg-autorole").value = c.autorole_id || "";
+            document.getElementById("cfg-guilds").value = (c.allowed_guilds || Array()).join(", ");
             document.getElementById("cfg-guilds").value = (c.allowed_guilds || list()).join(", ");
             document.getElementById("cfg-automod").checked = !!c.automod_enabled;
             document.getElementById("cfg-welcome").checked = !!c.welcome_enabled;
