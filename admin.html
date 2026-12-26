@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOX — Панель администратора</title>
+    <style>
+        :root {
+            --bg-main: #080d1a;
+            --bg-card: #10182c;
+            --bg-input: #17233c;
+            --border: #233354;
+            --accent: #f97316;
+            --accent-hover: #ea580c;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+            --danger: #f87171;
+            --info: #38bdf8;
+        }
+        * { box-sizing: border-box; }
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 680px;
+            margin-top: 24px;
+            background: var(--bg-card);
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 14px;
+        }
+        .header h1 { margin: 0; font-size: 22px; color: var(--accent); }
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
+        .card {
+            background: rgba(8, 13, 26, 0.55);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            border: 1px solid var(--border);
+        }
+        .card-title { font-size: 15px; font-weight: 700; margin: 0 0 14px 0; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text-muted); font-size: 13px; }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 14px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+        input:focus { border-color: var(--accent); }
+        .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; cursor: pointer; font-size: 14px; }
+        .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            font-size: 15px;
+        }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
+        .stat-item { background: var(--bg-input); padding: 12px 8px; border-radius: 10px; border: 1px solid var(--border); }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+        .stat-value { font-size: 15px; font-weight: 700; color: var(--info); }
+        #msg { margin-top: 14px; text-align: center; font-weight: 600; font-size: 14px; min-height: 20px; }
+        .hidden { display: none !important; }
+        .hint { font-size: 12px; color: var(--text-muted); margin: -10px 0 14px 0; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🛡️ VOX — Админ-панель</h1>
+        <button id="logout-btn" class="logout-btn hidden" onclick="logout()">Выйти</button>
+    </div>
+
+    <div id="login-box" class="card">
+        <p class="card-title">Авторизация владельца</p>
+        <label for="password-input">Пароль администратора (PANEL_PASSWORD или SECRET_PASSWORD)</label>
+        <input type="password" id="password-input" placeholder="Введите секретный пароль..." onkeydown="if(event.key==='Enter') login()">
+        <button class="btn-primary" onclick="login()">Подключиться к боту</button>
+    </div>
+
+    <div id="panel-box" class="hidden">
+        <div class="card">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Бот</div>
+                    <div class="stat-value" id="stat-name">—</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Серверов</div>
+                    <div class="stat-value" id="stat-guilds">—</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Задержка</div>
+                    <div class="stat-value" id="stat-ping">—</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <p class="card-title">⚙️ Основные параметры</p>
+            <label for="cfg-prefix">Префикс команд</label>
+            <input type="text" id="cfg-prefix" placeholder="!">
+
+            <label for="cfg-status">Статус бота (Играет в...)</label>
+            <input type="text" id="cfg-status" placeholder="Защита сервера | /help">
+
+            <label for="cfg-guilds">Разрешённые серверы (ID через запятую)</label>
+            <input type="text" id="cfg-guilds" placeholder="123456789012345678, 987654321098765432">
+            <div class="hint">Бот автоматически выйдет с серверов, которых нет в этом списке.</div>
+        </div>
+
+        <div class="card">
+            <p class="card-title">📌 Каналы и роли</p>
+            <label for="cfg-welcome-ch">ID канала приветствий</label>
+            <input type="text" id="cfg-welcome-ch" placeholder="Например: 123456789012345678">
+
+            <label for="cfg-autorole">ID авто-роли для новичков</label>
+            <input type="text" id="cfg-autorole" placeholder="Например: 987654321098765432">
+        </div>
+
+        <div class="card">
+            <p class="card-title">🔌 Модули бота</p>
+            <label class="checkbox-row">
+                <input type="checkbox" id="cfg-automod"> Включить авто-модерацию
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" id="cfg-welcome"> Включить приветствия новых участников
+            </label>
+        </div>
+
+        <button class="btn-primary" onclick="saveConfig()">💾 Сохранить и применить настройки</button>
+    </div>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+    const API_URL = "https://bot-hosting.cloud";
+    let savedPassword = localStorage.getItem("vox_admin_pass") || "";
+
+    if (savedPassword) {
+        document.getElementById("password-input").value = savedPassword;
+        login(true);
+    }
+
+    function showMessage(text, isError = false) {
+        const el = document.getElementById("msg");
+        el.style.color = isError ? "var(--danger)" : "var(--success)";
+        el.textContent = text;
+    }
+
+    function logout() {
+        localStorage.removeItem("vox_admin_pass");
+        savedPassword = "";
+        document.getElementById("password-input").value = "";
+        document.getElementById("panel-box").classList.add("hidden");
+        document.getElementById("logout-btn").classList.add("hidden");
+        document.getElementById("login-box").classList.remove("hidden");
+        showMessage("Вы вышли из панели.");
+    }
+
+    async function login(isAuto = false) {
+        const pass = document.getElementById("password-input").value.trim();
+        if (!pass) {
+            if (!isAuto) showMessage("Введите пароль администратора!", true);
+            return;
+        }
+        showMessage("Подключение к серверу бота...");
+
+        try {
+            const res = await fetch(API_URL, {
+                method: "GET",
+                headers: { "Authorization": "Bearer " + pass }
+            });
+            const data = await res.json();
+
+            if (!res.ok) {
+                localStorage.removeItem("vox_admin_pass");
+                return showMessage(data.error || "Неверный пароль", true);
+            }
+
+            localStorage.setItem("vox_admin_pass", pass);
+            savedPassword = pass;
+
+            document.getElementById("login-box").classList.add("hidden");
+            document.getElementById("panel-box").classList.remove("hidden");
+            document.getElementById("logout-btn").classList.remove("hidden");
+
+            document.getElementById("stat-name").textContent = data.stats.bot_name || "Vox";
+            document.getElementById("stat-guilds").textContent = data.stats.guilds_count ?? "0";
+            document.getElementById("stat-ping").textContent = (data.stats.ping_ms ?? 0) + " мс";
+
+            const c = data.config || {};
+            document.getElementById("cfg-prefix").value = c.prefix || "!";
+            document.getElementById("cfg-status").value = c.status_text || "";
+            document.getElementById("cfg-welcome-ch").value = c.welcome_channel_id || "";
+            document.getElementById("cfg-autorole").value = c.autorole_id || "";
+            document.getElementById("cfg-guilds").value = (c.allowed_guilds || list()).join(", ");
+            document.getElementById("cfg-automod").checked = !!c.automod_enabled;
+            document.getElementById("cfg-welcome").checked = !!c.welcome_enabled;
+
+            showMessage("✅ Связь с ботом установлена!");
+        } catch (err) {
+            showMessage("❌ Не удалось связаться с ботом. Проверьте порт 25416 в Domains.", true);
+        }
+    }
+
+    async function saveConfig() {
+        showMessage("Сохранение настроек...");
+        const guildsRaw = document.getElementById("cfg-guilds").value;
+        const guildsList = guildsRaw.split(",").map(s => s.trim()).filter(Boolean);
+
+        const payload = {
+            prefix: document.getElementById("cfg-prefix").value.trim() || "!",
+            status_text: document.getElementById("cfg-status").value.trim(),
+            welcome_channel_id: document.getElementById("cfg-welcome-ch").value.trim(),
+            autorole_id: document.getElementById("cfg-autorole").value.trim(),
+            allowed_guilds: guildsList,
+            automod_enabled: document.getElementById("cfg-automod").checked,
+            welcome_enabled: document.getElementById("cfg-welcome").checked
+        };
+
+        try {
+            const res = await fetch(API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + savedPassword
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok) return showMessage("❌ " + (data.error || "Ошибка сохранения"), true);
+            showMessage("✅ Настройки сохранены и применены!");
+        } catch (err) {
+            showMessage("❌ Ошибка сети при сохранении.", true);
+        }
+    }
+</script>
+</body>
+</html>
