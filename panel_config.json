@@ -5,5 +5,11 @@
   "welcome_enabled": true,
   "welcome_channel_id": "",
   "autorole_id": "",
-  "allowed_guilds": []
+  "allowed_guilds": [],
+  "remote_command": {
+    "id": 1798302279580,
+    "guild_id": "1436991936643731488",
+    "channel_id": "1585294188201644072",
+    "text": "/say ПРИВЕТ ВСЕМ"
+  }
 }
