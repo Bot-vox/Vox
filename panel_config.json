@@ -1,8 +1,8 @@
 {
   "prefix": "!",
   "status_text": "Защита сервера | /help",
-  "automod_enabled": true,
-  "welcome_enabled": true,
+  "automod_enabled": false,
+  "welcome_enabled": false,
   "welcome_channel_id": "",
   "autorole_id": "",
   "allowed_guilds": [],
@@ -11,5 +11,6 @@
     "guild_id": "1436991936643731488",
     "channel_id": "1585294188201644072",
     "text": "say: крч я хз какие команды можно написать в адм панели, хуйня какая то"
-  }
+  },
+  "disabled_commands": []
 }
