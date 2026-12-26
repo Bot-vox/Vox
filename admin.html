@@ -68,7 +68,7 @@
 </div>
 
 <script>
-    const REPO = "Bot-vox/Vox";
+    const API_BASE = "https://github.com";
     const BRANCH = "main";
     let token = localStorage.getItem("vox_gh_token") || "";
     let fileSha = null;
@@ -93,57 +93,68 @@
         msg("Вы вышли.");
     }
 
-    function b64DecodeUnicode(str) {
-        return decodeURIComponent(atob(str).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
+    function b64Decode(str) {
+        return decodeURIComponent(atob(str.replace(/\s/g, "")).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
     }
 
-    function b64EncodeUnicode(str) {
+    function b64Encode(str) {
         return btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (m, p1) => String.fromCharCode("0x" + p1)));
     }
 
     async function login(auto = false) {
         const t = document.getElementById("gh-token").value.trim();
-        if (!t) { if (!auto) msg("Введите GitHub Token!", true); return; }
-        msg("Подключение к репозиторию...");
+        if (!t) {
+            if (!auto) msg("Введите GitHub Token!", true);
+            return;
+        }
+        msg("Подключение к GitHub...");
 
         try {
-            // Проверяем права на запись в репозиторий
-            const repoRes = await fetch(`https://github.com{REPO}`, {
-                headers: { "Authorization": `token ${t}` }
+            const repoRes = await fetch(API_BASE, {
+                headers: { "Authorization": "token " + t }
             });
-            if (!repoRes.ok) return msg("❌ Неверный токен или нет доступа к репозиторию.", true);
+            if (!repoRes.ok) {
+                return msg("❌ Неверный токен или нет доступа к репозиторию.", true);
+            }
             const repoData = await repoRes.json();
             if (!repoData.permissions || !repoData.permissions.push) {
-                return msg("❌ У этого токена нет прав на редактирование (push).", true);
+                return msg("❌ У этого токена нет прав на запись (push).", true);
             }
 
             localStorage.setItem("vox_gh_token", t);
             token = t;
 
-            // Загружаем статистику из stats.json
             try {
-                const stRes = await fetch(`https://github.com{REPO}/contents/stats.json?ref=${BRANCH}`, {
-                    headers: { "Authorization": `token ${t}` }
+                const stRes = await fetch(API_BASE + "/contents/stats.json?ref=" + BRANCH, {
+                    headers: { "Authorization": "token " + t }
                 });
                 if (stRes.ok) {
                     const stJson = await stRes.json();
-                    const stats = JSON.parse(b64DecodeUnicode(stJson.content));
+                    const stats = JSON.parse(b64Decode(stJson.content));
                     document.getElementById("st-guilds").textContent = stats.guilds ?? "—";
                     document.getElementById("st-members").textContent = stats.members ?? "—";
                     document.getElementById("st-ping").textContent = (stats.latency ?? 0) + " мс";
                 }
             } catch (e) {}
 
-            // Загружаем panel_config.json
-            const cfgRes = await fetch(`https://github.com{REPO}/contents/panel_config.json?ref=${BRANCH}`, {
-                headers: { "Authorization": `token ${t}` }
+            const cfgRes = await fetch(API_BASE + "/contents/panel_config.json?ref=" + BRANCH, {
+                headers: { "Authorization": "token " + t }
             });
 
-            let cfg = { prefix: "!", status_text: "Защита сервера | /help", automod_enabled: true, welcome_enabled: true, welcome_channel_id: "", autorole_id: "", allowed_guilds: Array() };
+            let cfg = {
+                prefix: "!",
+                status_text: "Защита сервера | /help",
+                automod_enabled: true,
+                welcome_enabled: true,
+                welcome_channel_id: "",
+                autorole_id: "",
+                allowed_guilds: new Array()
+            };
+
             if (cfgRes.ok) {
                 const cfgData = await cfgRes.json();
                 fileSha = cfgData.sha;
-                cfg = JSON.parse(b64DecodeUnicode(cfgData.content));
+                cfg = JSON.parse(b64Decode(cfgData.content));
             }
 
             document.getElementById("login-view").classList.add("hidden");
@@ -152,7 +163,7 @@
 
             document.getElementById("cfg-prefix").value = cfg.prefix || "!";
             document.getElementById("cfg-status").value = cfg.status_text || "";
-            document.getElementById("cfg-guilds").value = (cfg.allowed_guilds || Array()).join(", ");
+            document.getElementById("cfg-guilds").value = Array.isArray(cfg.allowed_guilds) ? cfg.allowed_guilds.join(", ") : "";
             document.getElementById("cfg-wch").value = cfg.welcome_channel_id || "";
             document.getElementById("cfg-role").value = cfg.autorole_id || "";
             document.getElementById("cfg-automod").checked = !!cfg.automod_enabled;
@@ -160,7 +171,7 @@
 
             msg("✅ Панель подключена!");
         } catch (e) {
-            msg("❌ Ошибка подключения к GitHub API.", true);
+            msg("❌ Ошибка подключения: " + e.message, true);
         }
     }
 
@@ -180,15 +191,15 @@
         try {
             const body = {
                 message: "Update panel_config.json via Admin Panel",
-                content: b64EncodeUnicode(JSON.stringify(payload, null, 2)),
+                content: b64Encode(JSON.stringify(payload, null, 2)),
                 branch: BRANCH
             };
             if (fileSha) body.sha = fileSha;
 
-            const res = await fetch(`https://github.com{REPO}/contents/panel_config.json`, {
+            const res = await fetch(API_BASE + "/contents/panel_config.json", {
                 method: "PUT",
                 headers: {
-                    "Authorization": `token ${token}`,
+                    "Authorization": "token " + token,
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify(body)
