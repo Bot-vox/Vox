@@ -14,7 +14,7 @@
         .tab-btn.active { background: #f97316; color: #fff; border-color: #f97316; }
         .card { background: #0b1222; padding: 16px; border-radius: 12px; border: 1px solid #233354; margin-bottom: 16px; }
         label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; font-weight: 600; }
-        input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #233354; background: #17233c; color: #fff; box-sizing: border-box; margin-bottom: 12px; font-family: inherit; }
+        input[type="text"], input[type="password"], select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #233354; background: #17233c; color: #fff; box-sizing: border-box; margin-bottom: 12px; font-family: inherit; font-size: 14px; }
         .chk { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; cursor: pointer; font-size: 14px; }
         .chk input { width: 17px; height: 17px; accent-color: #f97316; }
         .btn-main { background: #f97316; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; font-size: 15px; }
@@ -26,11 +26,10 @@
         .guild-item { display: flex; justify-content: space-between; align-items: center; background: #17233c; padding: 12px; border-radius: 10px; margin-bottom: 10px; border: 1px solid #233354; }
         .guild-info b { display: block; color: #fff; font-size: 15px; }
         .guild-info span { font-size: 12px; color: #94a3b8; }
-        .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; }
-        .btn-copy { background: #233354; color: #38bdf8; }
-        .btn-leave { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid #f87171; margin-left: 6px; }
+        .btn-sm { width: auto; padding: 6px 10px; font-size: 12px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; background: #233354; color: #38bdf8; }
         #msg { text-align: center; margin-top: 12px; font-weight: 600; font-size: 14px; }
         .hidden { display: none !important; }
+        .badge { display: inline-block; background: rgba(249, 115, 22, 0.15); color: #f97316; padding: 3px 8px; border-radius: 6px; font-size: 12px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
@@ -54,28 +53,35 @@
         </div>
 
         <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('settings', this)">⚙️ Настройки</button>
-            <button class="tab-btn" onclick="switchTab('servers', this)">🌐 Серверы</button>
-            <button class="tab-btn" onclick="switchTab('console', this)">💻 Команды (! /)</button>
+            <button class="tab-btn active" onclick="switchTab('settings', this)">⚙️ Общие настройки</button>
+            <button class="tab-btn" onclick="switchTab('servers', this)">🌐 Мои серверы (6)</button>
+            <button class="tab-btn" onclick="switchTab('console', this)">💻 Отправка команд</button>
         </div>
 
-        <!-- Вкладка 1: Настройки -->
+        <!-- Вкладка 1: Общие настройки -->
         <div id="tab-settings">
             <div class="card">
+                <span class="badge">Действует на всего бота</span>
                 <label>Префикс команд (поддерживаются ! и /)</label>
                 <input type="text" id="cfg-prefix" placeholder="!">
                 <label>Статус бота (Играет в...)</label>
                 <input type="text" id="cfg-status" placeholder="Защита сервера | /help">
                 <label>Разрешённые серверы (ID через запятую)</label>
-                <input type="text" id="cfg-guilds" placeholder="123456789012345678">
+                <input type="text" id="cfg-guilds" placeholder="Оставьте пустым, чтобы разрешить текущие">
             </div>
             <div class="card">
-                <label>ID канала приветствий</label>
-                <input type="text" id="cfg-wch">
-                <label>ID авто-роли новичков</label>
-                <input type="text" id="cfg-role">
-                <label class="chk"><input type="checkbox" id="cfg-automod"> Включить авто-модерацию</label>
-                <label class="chk"><input type="checkbox" id="cfg-welcome"> Включить приветствия</label>
+                <span class="badge">Настройка для выбранного сервера</span>
+                <label>Выберите сервер для настройки каналов и ролей:</label>
+                <select id="set-guild-select" onchange="onSettingsGuildChange()"></select>
+
+                <label>Канал приветствий новичков:</label>
+                <select id="cfg-wch-select"></select>
+
+                <label>Авто-роль для новичков:</label>
+                <select id="cfg-role-select"></select>
+
+                <label class="chk"><input type="checkbox" id="cfg-automod"> Включить авто-модерацию на серверах</label>
+                <label class="chk"><input type="checkbox" id="cfg-welcome"> Включить приветствия новичков</label>
             </div>
             <button class="btn-main" onclick="saveConfig()">💾 Сохранить настройки</button>
         </div>
@@ -83,19 +89,24 @@
         <!-- Вкладка 2: Серверы -->
         <div id="tab-servers" class="hidden">
             <div class="card">
-                <label>Список серверов, где сейчас находится бот (из guilds.json)</label>
-                <div id="guilds-list">Загрузка списка серверов...</div>
+                <label>Все серверы, на которых сейчас запущен бот:</label>
+                <div id="guilds-list">Загрузка...</div>
             </div>
         </div>
 
-        <!-- Вкладка 3: Консоль команд -->
+        <!-- Вкладка 3: Отправка команд -->
         <div id="tab-console" class="hidden">
             <div class="card">
-                <label>ID текстового канала для отправки</label>
-                <input type="text" id="cmd-channel" placeholder="Вставьте ID канала Discord">
-                <label>Команда (! или /) либо текст с приставкой say:</label>
-                <input type="text" id="cmd-text" placeholder="Например: /stats или !help или say: Всем привет!">
-                <button class="btn-main" onclick="sendRemoteCommand()">🚀 Отправить команду боту</button>
+                <label>1. Выберите сервер, куда отправить команду:</label>
+                <select id="cmd-guild-select" onchange="onCommandGuildChange()"></select>
+
+                <label>2. Выберите текстовый канал на этом сервере:</label>
+                <select id="cmd-channel-select"></select>
+
+                <label>3. Введите команду (! / ) или сообщение (через say:):</label>
+                <input type="text" id="cmd-text" placeholder="Примеры: say: Всем привет!  |  !clear 10  |  /spanic">
+
+                <button class="btn-main" onclick="sendRemoteCommand()">🚀 Выполнить на выбранном сервере</button>
             </div>
         </div>
     </div>
@@ -108,6 +119,7 @@
     let token = localStorage.getItem("vox_gh_token") || "";
     let fileSha = null;
     let currentCfg = {};
+    let allGuilds = new Array();
 
     if (token) {
         document.getElementById("gh-token").value = token;
@@ -115,9 +127,7 @@
     }
 
     function switchTab(name, btn) {
-        ["settings", "servers", "console"].forEach(t => {
-            document.getElementById("tab-" + t).classList.add("hidden");
-        });
+        ["settings", "servers", "console"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         document.getElementById("tab-" + name).classList.remove("hidden");
         btn.classList.add("active");
@@ -162,7 +172,7 @@
 
         try {
             const repoRes = await fetch(API_BASE, { headers: { "Authorization": "token " + t } });
-            if (!repoRes.ok) return msg("❌ Неверный токен или нет доступа.", true);
+            if (!repoRes.ok) return msg("❌ Неверный токен.", true);
 
             localStorage.setItem("vox_gh_token", t);
             token = t;
@@ -176,7 +186,9 @@
             }
 
             const guildsFile = await fetchJsonFile("guilds.json");
-            renderGuilds(guildsFile ? guildsFile.content : new Array());
+            allGuilds = (guildsFile && Array.isArray(guildsFile.content)) ? guildsFile.content : new Array();
+            populateGuildSelectors();
+            renderGuildsList();
 
             const cfgFile = await fetchJsonFile("panel_config.json");
             currentCfg = (cfgFile && cfgFile.content) ? cfgFile.content : {
@@ -193,39 +205,72 @@
             document.getElementById("cfg-prefix").value = currentCfg.prefix || "!";
             document.getElementById("cfg-status").value = currentCfg.status_text || "";
             document.getElementById("cfg-guilds").value = Array.isArray(currentCfg.allowed_guilds) ? currentCfg.allowed_guilds.join(", ") : "";
-            document.getElementById("cfg-wch").value = currentCfg.welcome_channel_id || "";
-            document.getElementById("cfg-role").value = currentCfg.autorole_id || "";
             document.getElementById("cfg-automod").checked = !!currentCfg.automod_enabled;
             document.getElementById("cfg-welcome").checked = !!currentCfg.welcome_enabled;
 
+            onSettingsGuildChange();
+            onCommandGuildChange();
             msg("✅ Панель загружена!");
         } catch (e) {
-            msg("❌ Ошибка подключения: " + e.message, true);
+            msg("❌ Ошибка: " + e.message, true);
         }
     }
 
-    function renderGuilds(data) {
-        const listEl = document.getElementById("guilds-list");
-        const guilds = Array.isArray(data) ? data : (data.guilds || new Array());
-        if (!guilds.length) {
-            listEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>Список серверов пуст (ожидается выгрузка guilds.json).</p>";
+    function populateGuildSelectors() {
+        const opts = allGuilds.map(g => `<option value="${g.id}">${g.name} (${g.members} уч.)</option>`).join("");
+        document.getElementById("set-guild-select").innerHTML = opts || "<option value=''>Нет серверов</option>";
+        document.getElementById("cmd-guild-select").innerHTML = opts || "<option value=''>Нет серверов</option>";
+    }
+
+    function onSettingsGuildChange() {
+        const gid = document.getElementById("set-guild-select").value;
+        const g = allGuilds.find(x => String(x.id) === String(gid));
+        const chSelect = document.getElementById("cfg-wch-select");
+        const roleSelect = document.getElementById("cfg-role-select");
+
+        if (!g || !g.channels) {
+            chSelect.innerHTML = "<option value=''>Перезапустите бота для загрузки каналов</option>";
+            roleSelect.innerHTML = "<option value=''>Перезапустите бота для загрузки ролей</option>";
             return;
         }
-        listEl.innerHTML = guilds.map(g => `
+        chSelect.innerHTML = "<option value=''>— Не выбран —</option>" + g.channels.map(c => `<option value="${c.id}">#${c.name}</option>`).join("");
+        roleSelect.innerHTML = "<option value=''>— Не выбрана —</option>" + (g.roles || new Array()).map(r => `<option value="${r.id}">@${r.name}</option>`).join("");
+
+        if (currentCfg.welcome_channel_id) chSelect.value = currentCfg.welcome_channel_id;
+        if (currentCfg.autorole_id) roleSelect.value = currentCfg.autorole_id;
+    }
+
+    function onCommandGuildChange() {
+        const gid = document.getElementById("cmd-guild-select").value;
+        const g = allGuilds.find(x => String(x.id) === String(gid));
+        const chSelect = document.getElementById("cmd-channel-select");
+
+        if (!g || !g.channels || !g.channels.length) {
+            chSelect.innerHTML = "<option value=''>Перезапустите бота для загрузки каналов</option>";
+            return;
+        }
+        chSelect.innerHTML = g.channels.map(c => `<option value="${c.id}">#${c.name}</option>`).join("");
+    }
+
+    function renderGuildsList() {
+        const listEl = document.getElementById("guilds-list");
+        if (!allGuilds.length) {
+            listEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>Список серверов пуст.</p>";
+            return;
+        }
+        listEl.innerHTML = allGuilds.map(g => `
             <div class="guild-item">
                 <div class="guild-info">
-                    <b>${g.name || "Без названия"}</b>
-                    <span>ID: ${g.id} • Участников: ${g.member_count ?? g.members ?? "?"}</span>
+                    <b>${g.name}</b>
+                    <span>ID: ${g.id} • Участников: ${g.members} • Каналов: ${(g.channels || new Array()).length}</span>
                 </div>
-                <div>
-                    <button class="btn-sm btn-copy" onclick="navigator.clipboard.writeText('${g.id}');msg('ID скопирован!')">Копировать ID</button>
-                </div>
+                <button class="btn-sm" onclick="navigator.clipboard.writeText('${g.id}');msg('ID сервера ${g.name} скопирован!')">Копировать ID</button>
             </div>
         `).join("");
     }
 
     async function pushConfig(payload, successText) {
-        msg("Отправка на GitHub...");
+        msg("Сохранение...");
         try {
             const body = {
                 message: "Update panel_config.json via Admin Panel",
@@ -255,8 +300,8 @@
             prefix: document.getElementById("cfg-prefix").value.trim() || "!",
             status_text: document.getElementById("cfg-status").value.trim(),
             allowed_guilds: guildsList,
-            welcome_channel_id: document.getElementById("cfg-wch").value.trim(),
-            autorole_id: document.getElementById("cfg-role").value.trim(),
+            welcome_channel_id: document.getElementById("cfg-wch-select").value,
+            autorole_id: document.getElementById("cfg-role-select").value,
             automod_enabled: document.getElementById("cfg-automod").checked,
             welcome_enabled: document.getElementById("cfg-welcome").checked
         });
@@ -264,14 +309,16 @@
     }
 
     async function sendRemoteCommand() {
-        const ch = document.getElementById("cmd-channel").value.trim();
+        const gid = document.getElementById("cmd-guild-select").value;
+        const ch = document.getElementById("cmd-channel-select").value;
         const txt = document.getElementById("cmd-text").value.trim();
-        if (!ch || !txt) return msg("❌ Укажите ID канала и команду!", true);
+        if (!gid || !ch || !txt) return msg("❌ Выберите сервер, канал и введите команду!", true);
 
+        const g = allGuilds.find(x => String(x.id) === String(gid));
         const payload = Object.assign({}, currentCfg, {
-            remote_command: { id: Date.now(), channel_id: ch, text: txt }
+            remote_command: { id: Date.now(), guild_id: gid, channel_id: ch, text: txt }
         });
-        await pushConfig(payload, "🚀 Команда отправлена! Бот выполнит её в течение 15 сек.");
+        await pushConfig(payload, `🚀 Отправлено на сервер «${g ? g.name : gid}»! Выполнится за 15 сек.`);
         document.getElementById("cmd-text").value = "";
     }
 </script>
