@@ -1,0 +1,9 @@
+{
+  "prefix": "!",
+  "status_text": "Защита сервера | /help",
+  "automod_enabled": true,
+  "welcome_enabled": true,
+  "welcome_channel_id": "",
+  "autorole_id": "",
+  "allowed_guilds": []
+}
