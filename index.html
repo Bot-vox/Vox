@@ -14,6 +14,7 @@
       --accent: #7c5cff;
       --accent-dark: #5f43d6;
       --amber: #ffb347;
+      --danger: #ff5c7c;
       --glow: rgba(124, 92, 255, 0.28);
       --glow-amber: rgba(255, 179, 71, 0.22);
       --text: #eef0ff;
@@ -50,9 +51,7 @@
       background: rgba(10,12,20,0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      position: sticky; top: 0; z-index: 50;
     }
     .nav-in { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
     .logo { display: flex; align-items: center; gap: 11px; font-weight: 800; font-size: 1.35rem; color: var(--text); cursor: pointer; }
@@ -66,7 +65,7 @@
     .nav-btn {
       background: transparent; border: none; color: var(--muted);
       padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
-      cursor: pointer; transition: 0.2s;
+      cursor: pointer; transition: 0.2s; text-decoration: none;
     }
     .nav-btn:hover { color: var(--text); }
     .nav-btn.active { background: var(--accent); color: #fff; box-shadow: 0 2px 12px var(--glow); }
@@ -92,8 +91,6 @@
     .btn-or:hover { background: var(--accent-dark); transform: translateY(-1px); }
     .btn-dk { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-dk:hover { border-color: var(--amber); }
-    .btn:active { transform: scale(0.98); }
-
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
     .tag {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
@@ -112,19 +109,13 @@
     .stat-box .num { font-size: 1.6rem; font-weight: 800; color: #fff; }
     .stat-box .lbl { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
 
-    .mock { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.45); animation: cardIn 0.6s ease; }
-    @keyframes cardIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .mock { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 24px 48px rgba(0,0,0,0.45); }
     .mock-top { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
     .ava { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--amber)); display: flex; align-items: center; justify-content: center; font-weight: 800; }
     .btag { background: var(--accent); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
     .emb { background: #0d1020; border-left: 4px solid var(--amber); border-radius: 8px; padding: 16px; }
     .emb-title { font-weight: 700; margin-bottom: 8px; }
-    .emb-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; padding: 5px 0; opacity: 0; animation: rowIn 0.4s forwards; }
-    .emb-row:nth-child(2) { animation-delay: 0.1s; }
-    .emb-row:nth-child(3) { animation-delay: 0.25s; }
-    .emb-row:nth-child(4) { animation-delay: 0.4s; }
-    .emb-row:nth-child(5) { animation-delay: 0.55s; }
-    @keyframes rowIn { to { opacity: 1; } }
+    .emb-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; padding: 5px 0; }
     .emb-val { color: #b7a6ff; font-family: monospace; }
 
     .page-head { margin-bottom: 30px; }
@@ -135,8 +126,7 @@
     .fcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: 0.25s; opacity: 0; transform: translateY(14px); }
     .fcard.in { opacity: 1; transform: translateY(0); }
     .fcard:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 30px rgba(124,92,255,0.12); }
-    .ficon { width: 44px; height: 44px; border-radius: 11px; background: rgba(124,92,255,0.12); border: 1px solid rgba(124,92,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 14px; transition: 0.25s; }
-    .fcard:hover .ficon { transform: scale(1.08); }
+    .ficon { width: 44px; height: 44px; border-radius: 11px; background: rgba(124,92,255,0.12); border: 1px solid rgba(124,92,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 14px; }
     .fcard h3 { font-size: 1.08rem; margin-bottom: 6px; }
     .fcard p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
 
@@ -154,13 +144,11 @@
     .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; max-height: 55vh; overflow-y: auto; padding-right: 6px; }
     .ccard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; transition: 0.2s; }
     .ccard:hover { background: var(--hover); border-color: var(--accent); transform: translateY(-2px); }
-    .ctop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ccard.is-disabled { opacity: 0.55; border-color: rgba(255, 92, 124, 0.4); }
+    .ctop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
     .cname { font-family: monospace; font-weight: 700; color: var(--amber); font-size: 1rem; }
     .ccat { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: rgba(124,92,255,0.15); color: #b7a6ff; }
     .cdesc { color: var(--muted); font-size: 0.9rem; }
-    .copts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .copt { font-family: monospace; font-size: 0.78rem; padding: 2px 7px; border-radius: 5px; background: #0b0e1c; border: 1px solid var(--border); color: var(--muted); }
-    .copt.req { border-color: var(--amber); color: #ffd28a; }
 
     .panel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .pcard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
@@ -173,7 +161,6 @@
     .panel-note { color: var(--muted); font-size: 0.85rem; margin-top: 12px; }
 
     .cab-login { text-align: center; padding: 40px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
-    .cab-login .btn { margin-bottom: 14px; }
     .cab-user { margin-bottom: 24px; }
     .cab-user-info { display: flex; align-items: center; gap: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
     .cab-ava { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--amber)); background-size: cover; background-position: center; }
@@ -181,16 +168,13 @@
     .cab-id { font-size: 0.82rem; color: var(--muted); font-family: monospace; }
 
     .faq-list { display: flex; flex-direction: column; gap: 12px; }
-    details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; transition: 0.2s; }
-    details.faq:hover { border-color: var(--accent); }
+    details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; }
     details.faq summary { font-weight: 600; cursor: pointer; list-style: none; font-size: 1.02rem; }
     details.faq summary::-webkit-details-marker { display: none; }
     details.faq p { color: var(--muted); margin-top: 10px; font-size: 0.95rem; line-height: 1.5; }
 
     footer { padding: 22px 0; text-align: center; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); }
     footer a { color: var(--amber); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr; }
       .nav-in { flex-direction: column; height: auto; padding: 14px 0; gap: 12px; }
@@ -215,8 +199,9 @@
         <button class="nav-btn" data-page="features" onclick="openPage('features')">Возможности</button>
         <button class="nav-btn" data-page="panel" onclick="openPage('panel')">Кабинет</button>
         <button class="nav-btn" data-page="faq" onclick="openPage('faq')">FAQ</button>
+        <a class="nav-btn" href="admin.html" style="color:var(--amber);">Админка</a>
       </div>
-      <a class="nav-invite" href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener">
+      <a class="nav-invite" href="https://discord.com" target="_blank" rel="noopener">
         + Пригласить
       </a>
     </div>
@@ -231,10 +216,10 @@
           <div>
             <div class="tag"><span class="dot"></span> Работает 24/7</div>
             <h1>Порядок на сервере <span>без ручной возни</span></h1>
-            <p>VOX следит за рейдами, чистит мат, выдаёт роли за активность и хранит бэкапы структуры. Настраивается командами, не требует панели.</p>
+            <p>VOX следит за рейдами, чистит мат, выдаёт роли за активность и хранит бэкапы структуры. Настраивается командами или прямо в личном кабинете на сайте.</p>
             <div class="hero-btns">
-              <a href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener" class="btn btn-or">+ Пригласить VOX</a>
-              <button type="button" class="btn btn-dk" onclick="openPage('features')">Что умеет</button>
+              <a href="https://discord.com" target="_blank" rel="noopener" class="btn btn-or">+ Пригласить VOX</a>
+              <button type="button" class="btn btn-dk" onclick="openPage('panel')">Открыть кабинет</button>
               <button type="button" class="btn btn-dk" onclick="openPage('commands')">Команды</button>
             </div>
             <div class="stats-row">
@@ -291,83 +276,27 @@
         <div id="status" style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">Загрузка списка команд...</div>
         <div id="grid" class="cgrid"></div>
       </div>
-
+      
       <!-- ВОЗМОЖНОСТИ -->
       <div id="page-features" class="page">
         <div class="page-head">
           <h2>Что умеет VOX</h2>
-          <p>Модули разбиты по группам. Всё настраивается командами — панель не нужна.</p>
+          <p>Модули разбиты по группам. Настраивается командами или в личном кабинете.</p>
         </div>
-
         <div class="group"><div class="group-title">🛡️ Защита <span class="g-line"></span></div>
           <div class="grid4">
-            <div class="fcard"><div class="ficon">🚨</div><h3>Анти-рейд</h3><p>Ловит массовое создание/удаление каналов и ролей, банит нарушителя, уведомляет владельца.</p></div>
+            <div class="fcard"><div class="ficon">🚨</div><h3>Анти-рейд</h3><p>Ловит массовое создание/удаление каналов и ролей, банит нарушителя.</p></div>
             <div class="fcard"><div class="ficon">🤖</div><h3>Анти-бот</h3><p>Не пускает ботов без белого списка. Новый бот — сразу кик.</p></div>
             <div class="fcard"><div class="ficon">🛠️</div><h3>Анти-обновление</h3><p>Отслеживает изменения сервера и откатывает подозрительные правки.</p></div>
-            <div class="fcard"><div class="ficon">🔐</div><h3>Анти-краш</h3><p>Если админ делает опасное действие — бот просит пароль в ЛС. Не ввёл за 5 минут — откат и снятие роли.</p></div>
+            <div class="fcard"><div class="ficon">🔐</div><h3>Анти-краш</h3><p>Подтверждение опасных действий админов паролем в ЛС.</p></div>
           </div>
         </div>
-
-        <div class="group"><div class="group-title">🔨 Модерация <span class="g-line"></span></div>
+        <div class="group"><div class="group-title">🔨 Модерация и Тикеты <span class="g-line"></span></div>
           <div class="grid4">
-            <div class="fcard"><div class="ficon">⚠️</div><h3>Варны и муты</h3><p>Варны с историей, мут ролью на 30s/15m/2h/3d/1w/1y, авто-размут по таймеру.</p></div>
-            <div class="fcard"><div class="ficon">👢</div><h3>Кик и бан</h3><p>Обычный и временный бан, авто-разбан по сроку, кик с причиной.</p></div>
-            <div class="fcard"><div class="ficon">🧹</div><h3>Автомодерация</h3><p>Мат (включая латиницу и обфускацию), капс, флуд, реклама, спойлеры, попрошайничество.</p></div>
-            <div class="fcard"><div class="ficon">📋</div><h3>Кастомные правила</h3><p>Свои правила через <code>/rules add</code>: слово, фраза или regex — и действие на выбор.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">🗂️ Управление сервером <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">📦</div><h3>Бэкапы</h3><p>Снимок категорий, каналов, ролей и прав. Восстановление с сохранением позиций и overwrites.</p></div>
-            <div class="fcard"><div class="ficon">🏗️</div><h3>Билдер</h3><p>Создаёт категории, роли и каналы под игры одной командой. Wipe — если что-то пошло не так.</p></div>
-            <div class="fcard"><div class="ficon">🎭</div><h3>Реакции-роли</h3><p>Панель с эмодзи → роль. Один шаг: <code>/reactionpanel</code>.</p></div>
-            <div class="fcard"><div class="ficon">📜</div><h3>Правила</h3><p>Читает правила с канала, хранит текст, добавляет кастомные правила для автомодерации.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">🎫 Поддержка <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">🎫</div><h3>Тикеты</h3><p>Панель с кнопками (жалоба, вопрос, предложение), приватные каналы, кнопка закрытия.</p></div>
-            <div class="fcard"><div class="ficon">📄</div><h3>Транскрипты</h3><p>HTML-история переписки уходит автору в ЛС при закрытии тикета.</p></div>
-            <div class="fcard"><div class="ficon">⭐</div><h3>Оценки</h3><p>После закрытия — кнопки 1–5. Оценка сохраняется в базе.</p></div>
-            <div class="fcard"><div class="ficon">⏰</div><h3>Авто-закрытие</h3><p>Если в тикете молчат N часов — бот сам закроет и удалит канал.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">🏆 Активность <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">📈</div><h3>Ранги и XP</h3><p>XP за сообщения (15–25 раз в минуту) и за голос (5–10). Формула как у MEE6.</p></div>
-            <div class="fcard"><div class="ficon">🎁</div><h3>Роли за уровни</h3><p>Привязка роли к уровню через <code>/levelreward add</code>. Выдаётся автоматически.</p></div>
-            <div class="fcard"><div class="ficon">🏅</div><h3>Карточка ранга</h3><p><code>/rank</code> — уровень, XP, место, прогресс-бар. Текстом, без картинок.</p></div>
-            <div class="fcard"><div class="ficon">📊</div><h3>Топ сервера</h3><p><code>/levels</code> — топ-10 по XP с указанием уровня.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">📁 Логи <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">🗂️</div><h3>Единый канал</h3><p><code>/logs set #канал</code> — и все события идут туда, красивыми Embed'ами.</p></div>
-            <div class="fcard"><div class="ficon">🔊</div><h3>Голосовые события</h3><p>Кто зашёл, вышел, перешёл между каналами — всё фиксируется.</p></div>
-            <div class="fcard"><div class="ficon">🗑️</div><h3>Удаление сообщений</h3><p>Кто удалил, в каком канале и что именно было написано.</p></div>
-            <div class="fcard"><div class="ficon">📜</div><h3>Аудит действий</h3><p>Модерация, тикеты, роли, скрытые команды — всё в одном журнале.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">🎲 Развлечения <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">🎲</div><h3>Кубики и монетка</h3><p><code>/roll</code>, <code>/dice</code>, <code>/coinflip</code> — быстро и без лишних слов.</p></div>
-            <div class="fcard"><div class="ficon">🎱</div><h3>Магический шар</h3><p><code>/8ball</code> — 12 ответов, от «да» до «лучше не знать».</p></div>
-            <div class="fcard"><div class="ficon">✊</div><h3>Камень-ножницы-бумага</h3><p><code>/rps</code> — с ботом, с цветным результатом.</p></div>
-            <div class="fcard"><div class="ficon">😄</div><h3>Мемы и викторина</h3><p><code>/meme</code> и <code>/trivia</code> — короткие, без спама.</p></div>
-          </div>
-        </div>
-
-        <div class="group"><div class="group-title">🔐 Скрытое (только владелец) <span class="g-line"></span></div>
-          <div class="grid4">
-            <div class="fcard"><div class="ficon">🛡️</div><h3>Админ-команды</h3><p><code>/sadmin</code>, <code>/srole</code>, <code>/sperm</code>, <code>/srolecreate</code> — выдача ролей и прав.</p></div>
-            <div class="fcard"><div class="ficon">🧯</div><h3>Режим паники</h3><p><code>/spanic</code> — снимает опасные права со всех ролей разом.</p></div>
-            <div class="fcard"><div class="ficon">👥</div><h3>Доверенные роли</h3><p><code>/strust</code> — роли, которым можно пользоваться <code>/s*</code> командами.</p></div>
-            <div class="fcard"><div class="ficon">📜</div><h3>История</h3><p><code>/history</code> — кто, когда и какие права менял.</p></div>
+            <div class="fcard"><div class="ficon">⚠️</div><h3>Варны и муты</h3><p>Варны с историей, мут ролью на любой срок, авто-размут по таймеру.</p></div>
+            <div class="fcard"><div class="ficon">🧹</div><h3>Автомодерация</h3><p>Мат (включая латиницу), капс, флуд, реклама, кастомные правила.</p></div>
+            <div class="fcard"><div class="ficon">🎫</div><h3>Тикеты</h3><p>Панель с кнопками, приватные каналы, HTML-транскрипты в ЛС.</p></div>
+            <div class="fcard"><div class="ficon">🏆</div><h3>Ранги и XP</h3><p>XP за сообщения и голос, автоматические роли за уровни, топ-10.</p></div>
           </div>
         </div>
       </div>
@@ -376,12 +305,12 @@
       <div id="page-panel" class="page">
         <div class="page-head">
           <h2>Личный кабинет</h2>
-          <p>Войди через Discord, чтобы увидеть свои серверы и проверить, где есть VOX.</p>
+          <p>Войди через Discord, чтобы настраивать команды, логи и автомод на своих серверах.</p>
         </div>
 
         <div id="cab-login" class="cab-login">
           <button class="btn btn-or" onclick="cabLogin()">Войти через Discord</button>
-          <p class="panel-note">Используется OAuth2 без сервера. Токен хранится только в этой вкладке.</p>
+          <p class="panel-note">Используется OAuth2. Токен хранится только в этой вкладке.</p>
         </div>
 
         <div id="cab-user" class="cab-user" style="display:none;">
@@ -397,20 +326,50 @@
 
         <div id="cab-content" style="display:none;">
           <div class="panel-cards">
-            <div class="pcard"><div class="lbl">📡 Серверов с ботом</div><div class="val" id="c-guilds">—</div></div>
-            <div class="pcard"><div class="lbl">👥 Всего участников</div><div class="val" id="c-members">—</div></div>
+            <div class="pcard"><div class="lbl">📡 Твоих серверов с ботом</div><div class="val" id="c-guilds">—</div></div>
+            <div class="pcard"><div class="lbl">👥 Участников</div><div class="val" id="c-members">—</div></div>
             <div class="pcard"><div class="lbl">⏱️ Аптайм бота</div><div class="val" id="c-uptime">—</div></div>
             <div class="pcard"><div class="lbl">🏓 Пинг</div><div class="val" id="c-latency">—</div></div>
           </div>
 
           <h3 style="margin-bottom:12px;">📡 Твои серверы</h3>
           <table class="panel-table" id="c-guilds-table">
-            <thead><tr><th>Название</th><th>ID</th><th>Участники</th><th></th></tr></thead>
+            <thead><tr><th>Название</th><th>ID</th><th>Участники</th><th>Действие</th></tr></thead>
             <tbody id="c-guilds-body">
               <tr><td colspan="4" style="color:var(--muted); text-align:center;">Загрузка...</td></tr>
             </tbody>
           </table>
           <div class="panel-note" id="c-updated">—</div>
+
+          <!-- Редактор выбранного сервера -->
+          <div id="guild-editor" style="display:none; margin-top:28px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+              <div>
+                <h3 id="ge-title" style="font-size:1.3rem;">Настройки сервера</h3>
+                <p style="color:var(--muted); font-size:0.88rem;">Изменения применяются сразу после сохранения.</p>
+              </div>
+              <button class="btn btn-or" onclick="saveGuildSettings()">💾 Сохранить настройки</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:18px;">
+              <div>
+                <label style="display:block; color:var(--muted); font-size:0.85rem; margin-bottom:6px;">📁 Канал для логов</label>
+                <select id="ge-logs" style="width:100%; padding:10px; border-radius:10px; background:var(--bg2); color:var(--text); border:1px solid var(--border);"></select>
+              </div>
+              <div>
+                <label style="display:block; color:var(--muted); font-size:0.85rem; margin-bottom:6px;">👋 Канал приветствий</label>
+                <select id="ge-welcome" style="width:100%; padding:10px; border-radius:10px; background:var(--bg2); color:var(--text); border:1px solid var(--border);"></select>
+              </div>
+            </div>
+
+            <label style="display:flex; align-items:center; gap:10px; cursor:pointer; margin-bottom:22px; font-weight:600;">
+              <input type="checkbox" id="ge-automod" style="width:18px; height:18px; accent-color:var(--accent);">
+              Включить автомодерацию (мат, капс, спам, ссылки) на этом сервере
+            </label>
+
+            <h4 style="margin-bottom:12px;">📜 Включённые команды на сервере</h4>
+            <div id="ge-commands" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:10px; max-height:360px; overflow-y:auto;"></div>
+          </div>
         </div>
       </div>
 
@@ -423,27 +382,15 @@
         <div class="faq-list">
           <details class="faq" open>
             <summary>Как начать пользоваться?</summary>
-            <p>Нажми «Пригласить» в шапке, выбери сервер и права. После добавления напиши <code>/help</code> в любом канале — бот покажет список команд.</p>
+            <p>Нажми «Пригласить» в шапке, выбери сервер и права. После добавления напиши <code>/help</code> или настрой бота во вкладке «Кабинет».</p>
           </details>
           <details class="faq">
             <summary>Почему бот просит пароль в ЛС?</summary>
-            <p>Это анти-краш. Если админ делает что-то опасное (удаляет каналы, меняет права), бот просит подтвердить действие. Не ввёл пароль за 5 минут или ошибся 3 раза — действие откатится, а роль снимется. Создатель сервера пароль не вводит.</p>
+            <p>Это анти-краш. Если админ делает что-то опасное (удаляет каналы, меняет права), бот просит подтвердить действие паролем.</p>
           </details>
           <details class="faq">
-            <summary>Где хранятся данные?</summary>
-            <p>Всё лежит в SQLite на том же хостинге, где работает бот: <code>data/audit.db</code> и <code>data/secret_backups.db</code>. Ничего никуда не отправляется.</p>
-          </details>
-          <details class="faq">
-            <summary>Как сделать бэкап?</summary>
-            <p><code>/sbackup</code> — полный снимок. <code>/slist</code> — список, <code>/srestore</code> — восстановить. Позиции ролей, каналов, права и overwrites сохраняются.</p>
-          </details>
-          <details class="faq">
-            <summary>Можно ли менять правила автомодерации?</summary>
-            <p>Да. <code>/rules add</code> добавляет своё правило: слово, фразу или regex — и действие (варн, мут, кик, бан). Стандартные правила уже включены.</p>
-          </details>
-          <details class="faq">
-            <summary>Бот ловит мат латиницей?</summary>
-            <p>Да, за это отвечает <code>badwords-py</code>. Ловит <code>lox</code>, <code>xyi</code>, <code>l0x</code>, <code>х*й</code> и подобное.</p>
+            <summary>Где хранятся настройки серверов?</summary>
+            <p>Все настройки сохраняются в базу данных бота на сервере и применяются мгновенно.</p>
           </details>
         </div>
       </div>
@@ -453,11 +400,22 @@
 
   <footer>
     <div class="container">
-      VOX Bot &copy; 2026 &bull; <a href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands" target="_blank" rel="noopener">Добавить на сервер</a>
+      VOX Bot &copy; 2026 &bull; <a href="https://discord.com" target="_blank" rel="noopener">Добавить на сервер</a>
     </div>
   </footer>
 
-    <script>
+  <script>
+    const BOT_API_URL = 'https://' + 'sr2p17bxsq.apps.bot-hosting.cloud';
+    const DISCORD_CLIENT_ID = '1580235009694892044';
+    const DISCORD_REDIRECT = window.location.origin + window.location.pathname;
+    const TOKEN_KEY = 'vox_discord_token';
+
+    let items = [];
+    let globalDisabledSet = new Set();
+    let activeCat = 'all';
+    let currentEditGuildId = null;
+    let currentGuildCfg = null;
+
     function openPage(name) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -469,12 +427,17 @@
       if (name === 'panel') cabInit();
     }
 
-    let items = [];
-    let activeCat = 'all';
-
     async function initCommands() {
       const status = document.getElementById('status');
       try {
+        try {
+          const pRes = await fetch('panel_config.json?t=' + Date.now());
+          if (pRes.ok) {
+            const pCfg = await pRes.json();
+            globalDisabledSet = new Set(pCfg.disabled_commands || []);
+          }
+        } catch (e) {}
+
         const res = await fetch('commands.json?t=' + Date.now());
         if (!res.ok) throw new Error(res.status);
         const raw = await res.json();
@@ -520,46 +483,18 @@
       });
 
       status.textContent = 'Показано команд: ' + list.length + ' из ' + items.length;
-      grid.innerHTML = '';
-
-      list.forEach(x => {
-        const card = document.createElement('div');
-        card.className = 'ccard';
-
-        const top = document.createElement('div');
-        top.className = 'ctop';
-
-        const name = document.createElement('span');
-        name.className = 'cname';
-        name.textContent = '/' + x.name;
-
-        const cat = document.createElement('span');
-        cat.className = 'ccat';
-        cat.textContent = x.category || 'Общие';
-
-        top.append(name, cat);
-
-        const desc = document.createElement('div');
-        desc.className = 'cdesc';
-        desc.textContent = x.description || 'Без описания';
-
-        card.append(top, desc);
-
-        const opts = x.options || x.params || [];
-        if (opts.length) {
-          const box = document.createElement('div');
-          box.className = 'copts';
-          opts.forEach(o => {
-            const pill = document.createElement('span');
-            pill.className = 'copt' + (o.required ? ' req' : '');
-            pill.textContent = (o.required ? '*' : '') + o.name;
-            box.appendChild(pill);
-          });
-          card.appendChild(box);
-        }
-
-        grid.appendChild(card);
-      });
+      grid.innerHTML = list.map(x => {
+        const isOff = globalDisabledSet.has(x.name);
+        return `
+          <div class="ccard ${isOff ? 'is-disabled' : ''}">
+            <div class="ctop">
+              <span class="cname">/${escapeHtml(x.name)}</span>
+              <span class="ccat">${isOff ? 'Отключена' : escapeHtml(x.category || 'Общие')}</span>
+            </div>
+            <div class="cdesc">${escapeHtml(x.description || 'Без описания')}</div>
+          </div>
+        `;
+      }).join('');
     }
 
     document.getElementById('search').addEventListener('input', draw);
@@ -567,10 +502,7 @@
 
     const io = new IntersectionObserver((entries) => {
       entries.forEach(e => {
-        if (e.isIntersecting) {
-          e.target.classList.add('in');
-          io.unobserve(e.target);
-        }
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
     }, { threshold: 0.12 });
     document.querySelectorAll('.fcard').forEach(c => io.observe(c));
@@ -588,12 +520,9 @@
     loadStats();
     setInterval(loadStats, 15000);
 
-    const DISCORD_CLIENT_ID = '1580235009694892044';
-    const DISCORD_REDIRECT = window.location.origin + window.location.pathname;
-    const TOKEN_KEY = 'vox_discord_token';
-
     function cabLogin() {
-      const url = 'https://discord.com/api/oauth2/authorize'
+      const authBase = 'https://' + 'https://discord.com';
+      const url = authBase
         + '?client_id=' + encodeURIComponent(DISCORD_CLIENT_ID)
         + '&redirect_uri=' + encodeURIComponent(DISCORD_REDIRECT)
         + '&response_type=token'
@@ -607,15 +536,10 @@
       document.getElementById('cab-content').style.display = 'none';
       document.getElementById('cab-login').style.display = 'block';
     }
-
-    function getTokenFromHash() {
-      const h = window.location.hash.substring(1);
-      const params = new URLSearchParams(h);
-      return params.get('access_token');
-    }
-
+    
     async function cabInit() {
-      const fromHash = getTokenFromHash();
+      const h = window.location.hash.substring(1);
+      const fromHash = new URLSearchParams(h).get('access_token');
       if (fromHash) {
         sessionStorage.setItem(TOKEN_KEY, fromHash);
         history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -624,8 +548,9 @@
       const token = sessionStorage.getItem(TOKEN_KEY);
       if (!token) return;
 
+      const discordApi = 'https://' + 'https://discord.com';
       try {
-        const r = await fetch('https://discord.com/api/users/@me', {
+        const r = await fetch(`${discordApi}/users/@me`, {
           headers: { Authorization: 'Bearer ' + token }
         });
         if (!r.ok) { sessionStorage.removeItem(TOKEN_KEY); return; }
@@ -635,11 +560,11 @@
         document.getElementById('cab-user').style.display = 'block';
         document.getElementById('cab-content').style.display = 'block';
 
-        document.getElementById('cab-name').textContent = (u.global_name || u.username || 'User') + (u.discriminator && u.discriminator !== '0' ? '#' + u.discriminator : '');
+        document.getElementById('cab-name').textContent = u.global_name || u.username || 'User';
         document.getElementById('cab-id').textContent = 'ID: ' + u.id;
         if (u.avatar) {
           document.getElementById('cab-ava').style.backgroundImage =
-            `url(https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128)`;
+            `url(https://discordapp.com{u.id}/${u.avatar}.png?size=128)`;
         }
         await cabLoadGuilds(token);
       } catch (e) {
@@ -648,11 +573,10 @@
     }
 
     async function cabLoadGuilds(token) {
+      const discordApi = 'https://' + 'https://discord.com';
       try {
         const [meRes, botRes, statsRes] = await Promise.all([
-          fetch('https://discord.com/api/users/@me/guilds', {
-            headers: { Authorization: 'Bearer ' + token }
-          }),
+          fetch(`${discordApi}/users/@me/guilds`, { headers: { Authorization: 'Bearer ' + token } }),
           fetch('guilds.json?t=' + Date.now()),
           fetch('stats.json?t=' + Date.now())
         ]);
@@ -661,9 +585,7 @@
         const botGuilds = botRes.ok ? await botRes.json() : [];
 
         const botMap = {};
-        (Array.isArray(botGuilds) ? botGuilds : []).forEach(g => {
-          botMap[String(g.id)] = g;
-        });
+        (Array.isArray(botGuilds) ? botGuilds : []).forEach(g => { botMap[String(g.id)] = g; });
 
         const myAdminGuilds = meGuilds
           .filter(g => g.owner || (g.permissions && (BigInt(g.permissions) & 0x20n)))
@@ -691,8 +613,8 @@
               <td>${g.has_bot ? (g.members ?? '—') : '—'}</td>
               <td>
                 ${g.has_bot
-                  ? `<a class="btn btn-dk" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://discord.com/channels/${g.id}">Открыть</a>`
-                  : `<a class="btn btn-or" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://discord.com/oauth2/authorize?client_id=1580235009694892044&permissions=8&scope=bot+applications.commands&guild_id=${g.id}">Добавить бота</a>`}
+                  ? `<button class="btn btn-or" style="padding:6px 12px; font-size:0.82rem;" onclick="openGuildEditor('${g.id}', '${escapeHtml(g.name)}')">⚙️ Настроить</button>`
+                  : `<a class="btn btn-dk" style="padding:6px 12px; font-size:0.82rem;" target="_blank" rel="noopener" href="https://discord.com{DISCORD_CLIENT_ID}&permissions=8&scope=bot+applications.commands&guild_id=${g.id}">Добавить бота</a>`}
               </td>
             </tr>
           `).join('');
@@ -707,6 +629,76 @@
       } catch (e) {}
     }
 
+    async function openGuildEditor(guildId, guildName) {
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      currentEditGuildId = guildId;
+      document.getElementById('guild-editor').style.display = 'block';
+      document.getElementById('ge-title').textContent = '⚙️ Настройки: ' + guildName;
+      document.getElementById('ge-commands').innerHTML = 'Загрузка настроек с бота...';
+
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/guild/${guildId}`, {
+          headers: { Authorization: 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status} — нет доступа или бот не отвечает`);
+        const data = await res.json();
+        currentGuildCfg = data.config;
+
+        const chOpts = '<option value="">— Не выбран —</option>' +
+          (data.channels || []).map(c => `<option value="${c.id}">#${escapeHtml(c.name)}</option>`).join('');
+
+        document.getElementById('ge-logs').innerHTML = chOpts;
+        document.getElementById('ge-welcome').innerHTML = chOpts;
+        document.getElementById('ge-logs').value = currentGuildCfg.logs_channel_id || '';
+        document.getElementById('ge-welcome').value = currentGuildCfg.welcome_channel_id || '';
+        document.getElementById('ge-automod').checked = currentGuildCfg.automod_enabled !== false;
+
+        const disabled = new Set(currentGuildCfg.disabled_commands || []);
+        document.getElementById('ge-commands').innerHTML = items.map(cmd => `
+          <label style="display:flex; align-items:center; justify-content:space-between; background:var(--bg2); border:1px solid var(--border); padding:10px 12px; border-radius:10px; cursor:pointer;">
+            <div>
+              <div style="font-family:monospace; color:var(--amber); font-weight:700;">/${escapeHtml(cmd.name)}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(cmd.category || 'Общие')}</div>
+            </div>
+            <input type="checkbox" ${!disabled.has(cmd.name) ? 'checked' : ''} onchange="toggleGuildCmd('${cmd.name}', this.checked)" style="width:18px; height:18px; accent-color:var(--accent);">
+          </label>
+        `).join('');
+
+        document.getElementById('guild-editor').scrollIntoView({ behavior: 'smooth' });
+      } catch (e) {
+        document.getElementById('ge-commands').innerHTML = `<span style="color:#ff5c7c;">Ошибка: ${e.message}</span>`;
+      }
+    }
+
+    function toggleGuildCmd(name, enabled) {
+      const set = new Set(currentGuildCfg.disabled_commands || []);
+      if (enabled) set.delete(name);
+      else set.add(name);
+      currentGuildCfg.disabled_commands = Array.from(set);
+    }
+
+    async function saveGuildSettings() {
+      const token = sessionStorage.getItem(TOKEN_KEY);
+      currentGuildCfg.logs_channel_id = document.getElementById('ge-logs').value;
+      currentGuildCfg.welcome_channel_id = document.getElementById('ge-welcome').value;
+      currentGuildCfg.automod_enabled = document.getElementById('ge-automod').checked;
+
+      try {
+        const res = await fetch(`${BOT_API_URL}/api/guild/${currentEditGuildId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(currentGuildCfg)
+        });
+        if (!res.ok) throw new Error('Ошибка сохранения (HTTP ' + res.status + ')');
+        alert('✅ Настройки сервера сохранены!');
+      } catch (e) {
+        alert('❌ ' + e.message);
+      }
+    }
+
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
@@ -714,21 +706,6 @@
     }
 
     cabInit();
-
-    setInterval(() => {
-      if (document.getElementById('page-panel').classList.contains('active')) {
-        const token = sessionStorage.getItem(TOKEN_KEY);
-        if (token) cabLoadGuilds(token);
-      }
-    }, 15000);
-
-    let fakePing = 24;
-    setInterval(() => {
-      if (document.getElementById('mock-ping').textContent === '—') {
-        fakePing = 20 + Math.floor(Math.random() * 12);
-        document.getElementById('mock-ping').textContent = fakePing;
-      }
-    }, 2500);
   </script>
 </body>
 </html>
