@@ -12,5 +12,7 @@
     "channel_id": "1585294188201644072",
     "text": "say: Привет"
   },
-  "disabled_commands": []
+  "disabled_commands": [
+    "build"
+  ]
 }
