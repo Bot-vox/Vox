@@ -7,10 +7,10 @@
   "autorole_id": "",
   "allowed_guilds": [],
   "remote_command": {
-    "id": "1798357736191",
-    "guild_id": "1436991936643731488",
-    "channel_id": "1585294188201644072",
-    "text": "say: Привет"
+    "id": "1798663900927",
+    "guild_id": "1580233809960378512",
+    "channel_id": "1580233810744709181",
+    "text": "say: дарова"
   },
   "disabled_commands": [
     "build"
