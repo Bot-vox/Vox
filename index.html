@@ -47,6 +47,7 @@
     }
     .container { max-width: 1140px; width: 100%; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
 
+    /* ===== НАВИГАЦИЯ (как у JeggyBot: компактная, с табами) ===== */
     nav {
       background: rgba(10,12,20,0.92);
       backdrop-filter: blur(12px);
@@ -77,6 +78,7 @@
     }
     .nav-invite:hover { background: #ffc46b; transform: translateY(-1px); }
 
+    /* ===== ОСНОВА ===== */
     main { flex: 1; display: flex; align-items: flex-start; padding: 48px 0; }
     .page { display: none; width: 100%; animation: fadeIn 0.3s ease; }
     .page.active { display: block; }
@@ -91,6 +93,8 @@
     .btn-or:hover { background: var(--accent-dark); transform: translateY(-1px); }
     .btn-dk { background: var(--card); color: var(--text); border: 1px solid var(--border); }
     .btn-dk:hover { border-color: var(--amber); }
+
+    /* ===== HERO (как у JeggyBot: крупный заголовок + карточки) ===== */
     .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
     .tag {
       display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px;
@@ -118,22 +122,34 @@
     .emb-row { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.88rem; padding: 5px 0; }
     .emb-val { color: #b7a6ff; font-family: monospace; }
 
+    /* ===== ЗАГОЛОВКИ СТРАНИЦ ===== */
     .page-head { margin-bottom: 30px; }
     .page-head h2 { font-size: 2.05rem; font-weight: 800; margin-bottom: 8px; }
     .page-head p { color: var(--muted); max-width: 640px; }
 
+    /* ===== КАРТОЧКИ ВОЗМОЖНОСТЕЙ (JeggyBot-стиль: крупные, с иконками) ===== */
     .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
-    .fcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: 0.25s; opacity: 0; transform: translateY(14px); }
+    .fcard {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; transition: 0.25s; opacity: 0; transform: translateY(14px);
+    }
     .fcard.in { opacity: 1; transform: translateY(0); }
     .fcard:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 30px rgba(124,92,255,0.12); }
-    .ficon { width: 44px; height: 44px; border-radius: 11px; background: rgba(124,92,255,0.12); border: 1px solid rgba(124,92,255,0.3); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 14px; }
+    .ficon {
+      width: 44px; height: 44px; border-radius: 11px;
+      background: rgba(124,92,255,0.12); border: 1px solid rgba(124,92,255,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; margin-bottom: 14px;
+    }
     .fcard h3 { font-size: 1.08rem; margin-bottom: 6px; }
     .fcard p { color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
 
+    /* ===== ГРУППЫ (возможности) ===== */
     .group { margin-bottom: 34px; }
     .group-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
     .group-title .g-line { flex: 1; height: 1px; background: var(--border); }
 
+    /* ===== КОМАНДЫ ===== */
     .cmd-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin-bottom: 18px; }
     .search { flex: 1 1 260px; padding: 11px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none; }
     .search:focus { border-color: var(--accent); }
@@ -150,6 +166,7 @@
     .ccat { font-size: 0.75rem; padding: 2px 8px; border-radius: 6px; background: rgba(124,92,255,0.15); color: #b7a6ff; }
     .cdesc { color: var(--muted); font-size: 0.9rem; }
 
+    /* ===== КАБИНЕТ ===== */
     .panel-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
     .pcard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
     .pcard .lbl { color: var(--muted); font-size: 0.82rem; margin-bottom: 6px; }
@@ -167,6 +184,7 @@
     .cab-name { font-size: 1.15rem; font-weight: 700; color: #fff; }
     .cab-id { font-size: 0.82rem; color: var(--muted); font-family: monospace; }
 
+    /* ===== FAQ ===== */
     .faq-list { display: flex; flex-direction: column; gap: 12px; }
     details.faq { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; }
     details.faq summary { font-weight: 600; cursor: pointer; list-style: none; font-size: 1.02rem; }
@@ -175,6 +193,7 @@
 
     footer { padding: 22px 0; text-align: center; color: var(--muted); font-size: 0.88rem; border-top: 1px solid var(--border); }
     footer a { color: var(--amber); text-decoration: none; }
+
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr; }
       .nav-in { flex-direction: column; height: auto; padding: 14px 0; gap: 12px; }
